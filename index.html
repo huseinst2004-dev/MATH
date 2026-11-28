@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر التفاضل والتكامل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* تخطيط: ترويسة ← شريط الدروس ← لوحة التحكم + مسرح الرسم. هوية داكنة ثابتة. */
+@property --accent{syntax:'<color>';inherits:true;initial-value:#22d3ee}
+:root{color-scheme:dark;--bg:#070b14;--bg2:#0b1220;--panel:#0f1828;--line:#1c2a42;--line2:#24385a;--text:#e6edf7;--muted:#8a9bb8;--cyan:#22d3ee;--amber:#fbbf24;--green:#34d399;--grid:rgba(34,211,238,.06);--f:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:var(--bg);color:var(--text);line-height:1.8;overflow-x:hidden;transition:--accent .8s}
+.bp{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(rgba(34,211,238,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.025) 1px,transparent 1px);background-size:96px 96px,96px 96px,24px 24px,24px 24px}
+.glow{position:fixed;z-index:0;width:60vmax;height:60vmax;border-radius:50%;filter:blur(110px);opacity:.17;pointer-events:none;animation:drift 20s ease-in-out infinite alternate}
+.glow.a{background:var(--accent);top:-30vmax;left:-20vmax}
+.glow.b{background:#6366f1;bottom:-35vmax;right:-25vmax;opacity:.13;animation-duration:27s}
+@keyframes drift{to{transform:translate(7vmax,5vmax) scale(1.12)}}
+#bgc{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1;max-width:1600px;margin:0 auto;padding-block:12px 20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mark{width:46px;height:46px;flex:none;border:1.5px solid var(--cyan);border-radius:9px;display:grid;place-items:center;color:var(--cyan);font:700 15px var(--mono);box-shadow:0 0 18px rgba(34,211,238,.25) inset,0 0 18px rgba(34,211,238,.15);direction:ltr}
+.ttl{min-width:0;flex:1 1 260px}
+h1{font-size:clamp(20px,2.7vw,30px);font-weight:700;line-height:1.35;background:linear-gradient(90deg,#fff 0%,var(--accent) 35%,#fff 60%,var(--accent) 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:-200% center}}
+.by{color:var(--muted);font-size:13px}
+.by b{color:var(--amber);font-weight:500}
+.typer{font:500 13px var(--mono);color:var(--green);direction:ltr;text-align:left;min-width:0;width:330px;max-width:100%;white-space:nowrap;overflow:hidden}
+.typer i{display:inline-block;width:8px;height:15px;background:var(--green);vertical-align:middle;margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tbtn{border:1px solid var(--line2);background:var(--panel);color:var(--text);font:500 13px var(--f);padding:7px 13px;border-radius:8px;cursor:pointer;transition:.2s}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.tbtn.on{background:var(--accent);border-color:var(--accent);color:#04121a;font-weight:700}
+nav{position:relative;display:flex;gap:4px;margin-block:12px;padding:5px;background:rgba(11,18,32,.82);border:1px solid var(--line);border-radius:14px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+nav button{position:relative;z-index:1;flex:1 0 auto;border:0;background:none;color:var(--muted);font:600 14px var(--f);padding:7px 13px;border-radius:10px;cursor:pointer;white-space:nowrap;transition:color .3s;line-height:1.5}
+nav button small{display:block;font:400 10.5px var(--mono);opacity:.7;direction:ltr}
+nav button:hover,nav button.on{color:#fff}
+nav .grp{align-self:center;flex:none;font:700 11px var(--f);padding:2px 9px;border-radius:20px;border:1px solid;margin-inline:4px}
+.ind{position:absolute;top:5px;height:calc(100% - 10px);border-radius:10px;background:color-mix(in srgb,var(--accent) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 60%,transparent),0 0 22px color-mix(in srgb,var(--accent) 28%,transparent);transition:left .45s cubic-bezier(.4,1.4,.4,1),width .45s cubic-bezier(.4,1.4,.4,1)}
+main{display:grid;grid-template-columns:400px minmax(0,1fr);gap:16px;align-items:start}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+aside>*{flex-shrink:0}
+.col{min-width:0;position:sticky;top:10px}
+.frame{position:relative;padding:7px}
+.cn{position:absolute;width:24px;height:24px;border:2px solid var(--accent);pointer-events:none}
+.c1{top:0;left:0;border-right:0;border-bottom:0}.c2{top:0;right:0;border-left:0;border-bottom:0}.c3{bottom:0;left:0;border-right:0;border-top:0}.c4{bottom:0;right:0;border-left:0;border-top:0}
+.stage{position:relative;height:calc(100vh - 215px);min-height:500px;border-radius:14px;border:1px solid var(--line2);overflow:hidden;background:radial-gradient(ellipse at 50% 40%,rgba(18,32,56,.92),rgba(5,9,18,.96));box-shadow:0 30px 80px -30px #000,inset 0 0 90px color-mix(in srgb,var(--accent) 8%,transparent)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#pen{pointer-events:none}
+.stage.drawing #pen{pointer-events:auto;cursor:crosshair}
+#live{position:absolute;top:10px;left:10px;max-width:calc(100% - 20px);background:rgba(6,11,22,.82);border:1px solid color-mix(in srgb,var(--accent) 38%,transparent);border-radius:10px;padding:7px 13px;font:500 13.5px var(--mono);direction:ltr;text-align:left;line-height:1.75;pointer-events:none}
+#live:empty{display:none}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 8px 0}
+.bar label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.bar input{width:110px}
+.hint{flex:1 1 240px;min-width:0;font-size:13px;color:#b9c6de}
+.panel{background:rgba(15,24,40,.9);border:1px solid var(--line);border-radius:12px;padding:15px 16px;min-width:0}
+.tag{display:flex;align-items:center;gap:9px;color:var(--accent);font:500 11.5px var(--mono);direction:ltr;justify-content:flex-end}
+.tag::after{content:"";width:26px;height:1px;background:var(--accent)}
+.panel h2{font-size:20px;line-height:1.5;margin-bottom:6px}
+.panel h3{font-size:15px;margin-bottom:11px;display:flex;align-items:center;gap:9px}
+.panel h3::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.panel p{font-size:14.2px;color:#c3d0e6}
+.sl{display:block;margin-bottom:12px}
+.sl span{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--muted);margin-bottom:5px}
+.sl b{font:500 12.5px var(--mono);color:#fff;background:#0a1220;border:1px solid var(--line);padding:0 8px;border-radius:5px;direction:ltr}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;background:#1d2d4a;outline-offset:4px;cursor:pointer;direction:ltr}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 38%,transparent),0 0 14px var(--accent)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 38%,transparent)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+.seg button{flex:1 1 auto;border:1px solid var(--line2);background:#0c1524;color:var(--muted);font:500 13px var(--f);padding:6px 10px;border-radius:7px;cursor:pointer;transition:.2s}
+.seg button:hover{color:#fff}
+.seg button.on{color:#fff;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.seg button .m{font-size:13px}
+.big{width:100%;border:0;cursor:pointer;font:700 14.5px var(--f);color:#04121a;padding:10px;border-radius:8px;background:var(--accent);box-shadow:0 8px 28px -8px var(--accent);transition:transform .15s}
+.big:hover{transform:translateY(-2px)}
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math",Cambria,"Times New Roman",serif;color:#fff;font-size:1.07em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em;font-size:.88em}
+.fr>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.law{direction:ltr;text-align:center;font-family:"Cambria Math",Cambria,serif;font-size:17px;background:#0a1220;border:1px solid var(--line);border-radius:8px;padding:9px 8px;margin-block:9px;color:#fff;overflow-x:auto;white-space:nowrap}
+.note{border:1px dashed var(--line2);border-radius:8px;padding:9px 12px;margin-top:9px;font-size:13.5px;color:#c3d0e6}
+.note b{color:var(--amber)}
+.term{background:linear-gradient(180deg,#0d1626,#0a111e);border:1px solid var(--line2);border-radius:12px;overflow:hidden;min-width:0}
+.term-bar{direction:ltr;display:flex;align-items:center;gap:6px;padding:9px 13px;border-bottom:1px solid var(--line);background:#0b1322}
+.term-bar i{width:10px;height:10px;border-radius:50%}
+.term-bar span{margin-left:auto;font:400 11.5px var(--mono);color:var(--muted)}
+.term-body{padding:13px 15px}
+.qx{font-size:14.8px;margin-bottom:10px}
+.qx::before{content:"المثال: ";color:var(--amber);font-weight:700}
+.step{display:flex;gap:10px;padding:8px 0;border-top:1px dashed var(--line2);font-size:14.2px;animation:rise .45s both}
+.step>em{flex:none;font:700 11px/22px var(--mono);font-style:normal;width:22px;height:22px;text-align:center;border-radius:6px;border:1px solid var(--accent);color:var(--accent)}
+.step>div{min-width:0;flex:1;overflow-x:auto}
+@keyframes rise{from{opacity:.2;transform:translateY(8px)}}
+.stepbtns{display:flex;gap:8px;margin-top:10px}
+.stepbtns .big{flex:2}
+.stepbtns .tbtn{flex:1}
+.qhead{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-bottom:10px}
+.qhead b{color:#fff;font-family:var(--mono)}
+.qtext{font-size:16.5px;line-height:2.1;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px}
+.opt{border:1px solid var(--line2);background:#0c1524;color:#fff;font:500 16px var(--f);padding:11px 6px;border-radius:9px;cursor:pointer;min-height:52px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--green);background:rgba(52,211,153,.18);box-shadow:0 0 18px rgba(52,211,153,.35)}
+.opt.bad{border-color:#fb7185;background:rgba(251,113,133,.16);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{background:#0a1220;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:11px;animation:rise .4s both}
+footer{text-align:center;color:var(--muted);font-size:13px;padding-top:18px}
+footer span{display:block;font:400 11.5px var(--mono);color:#4c6085;direction:ltr}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* نافذة الملاحظة */
+dialog{margin:auto;width:min(560px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:14px;padding:20px 22px;box-shadow:0 30px 90px -20px #000,0 0 50px -18px var(--cyan)}
+dialog::backdrop{background:rgba(3,6,14,.78);backdrop-filter:blur(5px)}
+dialog h2{font-size:21px;margin-bottom:8px}
+dialog p{font-size:14.8px;color:#c3d0e6;margin-bottom:10px}
+dialog ol{padding-inline-start:22px;font-size:14.6px;margin-bottom:12px}
+.beta{display:inline-block;font-size:12.5px;font-weight:700;color:var(--amber);border:1px solid var(--amber);border-radius:20px;padding:1px 12px;margin-bottom:8px}
+.dbtns{display:flex;gap:8px;flex-wrap:wrap}
+.dbtns .big{flex:2 1 180px;width:auto}
+.dbtns .tbtn{flex:1 1 130px}
+/* وضع العرض للمدرس */
+body.present .app{max-width:none}
+body.present header .typer,body.present footer{display:none}
+body.present main{grid-template-columns:430px minmax(0,1fr)}
+body.present .panel p,body.present .step,body.present .qx,body.present .note{font-size:17px}
+body.present #live{font-size:18px}
+@media (min-width:961px){aside{max-height:calc(100vh - 150px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}}
+@media (max-width:960px){
+ main,body.present main{grid-template-columns:minmax(0,1fr)}
+ .col{position:static;order:-1}
+ .stage{height:62vh;min-height:430px}
+ #live{font-size:11.5px}
+ .typer{display:none}
+}
+@media (prefers-reduced-motion:reduce){.glow,h1,.typer i{animation:none}.step,.fb{animation:none}}
+</style>
+</head>
+<body>
+<div class="bp"></div><div class="glow a"></div><div class="glow b"></div>
+<canvas id="bgc"></canvas>
+<div class="app">
+<header>
+  <div class="mark">H/A</div>
+  <div class="ttl">
+    <h1>مختبر التفاضل والتكامل</h1>
+    <div class="by">رياضيات السادس العلمي · إعداد <b>م. حسين علي الهلالي</b></div>
+  </div>
+  <div class="typer" aria-hidden="true"><span id="typed"></span><i></i></div>
+  <div class="tools">
+    <button class="tbtn" id="noteBtn">✉ ملاحظتكم تهمنا</button>
+    <button class="tbtn" id="penBtn">✎ قلم السبورة</button>
+    <button class="tbtn" id="clrBtn">مسح الكتابة</button>
+    <button class="tbtn" id="presBtn">⛶ وضع العرض</button>
+  </div>
+</header>
+<nav id="nav"><span class="ind" id="ind"></span></nav>
+<main>
+  <aside id="side"></aside>
+  <div class="col">
+    <div class="frame">
+      <i class="cn c1"></i><i class="cn c2"></i><i class="cn c3"></i><i class="cn c4"></i>
+      <div class="stage" id="stage"><canvas id="cv" dir="ltr"></canvas><canvas id="pen" dir="ltr"></canvas><div id="live"></div></div>
+    </div>
+    <div class="bar">
+      <button class="tbtn" id="playBtn">⏸ إيقاف</button>
+      <button class="tbtn" id="resetBtn">↺ إعادة</button>
+      <label>السرعة <input type="range" id="speed" min="0.2" max="2.5" step="0.1" value="1"></label>
+      <div class="hint" id="hint"></div>
+    </div>
+  </div>
+</main>
+<footer>© <span id="yr" style="display:inline;font:inherit;color:inherit"></span> م. حسين علي الهلالي<span>built with &lt;code&gt; &amp; calculus ∫</span></footer>
+</div>
+
+<dialog id="noteDlg" aria-labelledby="noteTitle">
+  <span class="beta">نسخة تجريبية</span>
+  <h2 id="noteTitle" tabindex="-1" autofocus style="outline:none">ملاحظتكم تهمنا</h2>
+  <p>السلام عليكم، هذه نسخة تجريبية من «مختبر التفاضل والتكامل» للسادس العلمي، ولم تُراجَع بعد من مدرّس رياضيات. يرجى مطابقة المعلومات مع الكتاب المدرسي، ويهمني رأيكم:</p>
+  <ol id="noteQs">
+    <li>هل أنت طالب أم مدرّس؟</li>
+    <li>هل وجدت خطأ في قانون أو حل أو رسم؟ اذكر اسم الدرس وأرسل لقطة شاشة.</li>
+    <li>هل يوجد موضوع خارج المنهج، أو موضوع مهم ناقص؟</li>
+    <li>هل المصطلحات وطريقة الحل مطابقة للكتاب؟</li>
+    <li>أي درس أفادك أكثر؟ وأي درس لم يكن واضحاً؟</li>
+    <li>هل عمل البرنامج جيداً على جهازك؟ وما نوع الجهاز؟</li>
+  </ol>
+  <p>انسخ الأسئلة، واكتب إجاباتك، ثم أرسلها إلى من شاركك رابط البرنامج.</p>
+  <div class="dbtns">
+    <button type="button" class="big" id="noteGo">ابدأ استخدام البرنامج</button>
+    <button type="button" class="tbtn" id="noteCopy">نسخ الأسئلة</button>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+/* ================= أدوات عامة ================= */
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d'),pen=$('#pen'),pctx=pen.getContext('2d'),bg=$('#bgc'),bctx=bg.getContext('2d');
+const DPR=Math.min(2,window.devicePixelRatio||1);
+const CY='#22d3ee',AM='#fbbf24',GR='#34d399',PK='#f472b6',VI='#a78bfa',RD='#fb7185',WH='#e6edf7',MU='#8a9bb8';
+const PI=Math.PI;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,playing=!reduced,speed=1,time=0;
+
+const neg=s=>String(s).replace(/-/g,'−');
+const fmt=(v,d=2)=>{if(Math.abs(v)<5e-7)v=0;return neg(parseFloat(v.toFixed(d)));};
+const M=s=>`<span class="m">${s}</span>`;
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const law=s=>`<div class="law">${s}</div>`;
+const I=(a,b)=>`∫<sub>${a}</sub><sup>${b}</sup>`;
+const col=(c,s)=>`<span style="color:${c}">${s}</span>`;
+const kv=(l,v)=>`<bdi dir="rtl">${l}:</bdi> <bdi dir="ltr">${v}</bdi>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const wave=(t)=>.5-.5*Math.cos(t);
+
+function simpson(f,a,b,n=200){const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3;}
+function roots(f,a,b,n=1200){const r=[];const add=x=>{if(!r.some(v=>Math.abs(v-x)<1e-3))r.push(x);};let x0=a,y0=f(a);
+ for(let i=1;i<=n;i++){const x1=a+(b-a)*i/n,y1=f(x1);
+  if(Math.abs(y1)<1e-10)add(x1);else if(y0*y1<0){let l=x0,h=x1;for(let k=0;k<50;k++){const m=(l+h)/2;if(f(l)*f(m)<=0)h=m;else l=m;}add((l+h)/2);}
+  x0=x1;y0=y1;}return r;}
+
+/* ================= الرسم ================= */
+function plane(x0,x1,y0,y1,box,equal){
+ let sx=box.w/(x1-x0),sy=box.h/(y1-y0),ox=box.x,oy=box.y;
+ if(equal){const s=Math.min(sx,sy);ox+=(box.w-s*(x1-x0))/2;oy+=(box.h-s*(y1-y0))/2;sx=sy=s;}
+ return {x0,x1,y0,y1,box,sx,sy,X:x=>ox+(x-x0)*sx,Y:y=>oy+(y1-y)*sy,ix:X=>x0+(X-ox)/sx};
+}
+const area0=(top=96,bot=24,side=24)=>({x:side,y:top,w:Math.max(50,W-2*side),h:Math.max(50,H-top-bot)});
+function text(s,x,y,c=WH,size=13,align='center',font){s=String(s).replace(/([ء-ي])(\s*)(?=\()/g,'$1$2‎');ctx.font=`600 ${size}px ${font||'"IBM Plex Sans Arabic",sans-serif'}`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(5,9,18,.85)';ctx.lineJoin='round';ctx.strokeText(s,x,y);ctx.fillStyle=c;ctx.fillText(s,x,y);}
+function line(x1,y1,x2,y2,c,w=1.5,dash){ctx.beginPath();ctx.setLineDash(dash||[]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();ctx.setLineDash([]);}
+function dot(x,y,c=WH,r=5,halo=true){if(halo){const g=ctx.createRadialGradient(x,y,0,x,y,r*4);g.addColorStop(0,c);g.addColorStop(1,'transparent');ctx.globalAlpha=.45;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*4,0,2*PI);ctx.fill();ctx.globalAlpha=1;}ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,2*PI);ctx.fill();}
+function arrow(x1,y1,x2,y2,c,w=3){const a=Math.atan2(y2-y1,x2-x1);line(x1,y1,x2,y2,c,w);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x2+3*Math.cos(a),y2+3*Math.sin(a));ctx.lineTo(x2-10*Math.cos(a-.45),y2-10*Math.sin(a-.45));ctx.lineTo(x2-10*Math.cos(a+.45),y2-10*Math.sin(a+.45));ctx.fill();}
+function poly(pts,fill,stroke,w=1.5){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke();}}
+function niceStep(range,px){const raw=range/Math.max(2,px/60),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function axes(P,xl='x',yl='y'){
+ const {box}=P,stx=niceStep(P.x1-P.x0,box.w),sty=niceStep(P.y1-P.y0,box.h);
+ const L=P.X(P.x0),R=P.X(P.x1),T=P.Y(P.y1),B=P.Y(P.y0),ax=clamp(P.Y(0),T,B),ay=clamp(P.X(0),L,R);
+ for(let x=Math.ceil(P.x0/stx)*stx;x<=P.x1+1e-9;x+=stx){line(P.X(x),T,P.X(x),B,'rgba(120,170,230,.09)',1);if(Math.abs(x)>1e-9)text(fmt(x),P.X(x),ax+13,'rgba(170,190,220,.7)',11,'center','JetBrains Mono');}
+ for(let y=Math.ceil(P.y0/sty)*sty;y<=P.y1+1e-9;y+=sty){line(L,P.Y(y),R,P.Y(y),'rgba(120,170,230,.09)',1);if(Math.abs(y)>1e-9)text(fmt(y),ay-7,P.Y(y),'rgba(170,190,220,.7)',11,'right','JetBrains Mono');}
+ line(L,ax,R,ax,'rgba(200,220,255,.45)',1.3);line(ay,T,ay,B,'rgba(200,220,255,.45)',1.3);
+ text(xl,R-6,ax-11,WH,13);text(yl,ay+12,T+6,WH,13);
+}
+function curve(P,f,c,o={}){
+ const a=o.a??P.x0,b=o.b??P.x1,n=500,path=new Path2D();let pen_=false,prev=null;const span=P.y1-P.y0;
+ for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x);
+  if(!isFinite(y)||y>P.y1+span*.15||y<P.y0-span*.15||(prev!==null&&Math.abs(y-prev)>span*.8)){pen_=false;prev=null;continue;}
+  pen_?path.lineTo(P.X(x),P.Y(y)):path.moveTo(P.X(x),P.Y(y));pen_=true;prev=y;}
+ ctx.save();ctx.beginPath();ctx.rect(P.X(P.x0),P.Y(P.y1),P.X(P.x1)-P.X(P.x0),P.Y(P.y0)-P.Y(P.y1));ctx.clip();
+ ctx.lineJoin='round';ctx.lineCap='round';
+ if(o.dash){ctx.setLineDash(o.dash);}
+ if(!o.thin){ctx.strokeStyle=c;ctx.globalAlpha=.12;ctx.lineWidth=12;ctx.stroke(path);ctx.globalAlpha=.25;ctx.lineWidth=6;ctx.stroke(path);}
+ ctx.globalAlpha=1;ctx.strokeStyle=c;ctx.lineWidth=o.w||2.4;ctx.stroke(path);ctx.restore();ctx.setLineDash([]);
+}
+function fill(P,f,g,a,b,c){if(b-a<1e-9)return;const pts=[],n=160;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;pts.push([P.X(x),P.Y(f(x))]);}for(let i=n;i>=0;i--){const x=a+(b-a)*i/n;pts.push([P.X(x),P.Y(g(x))]);}poly(pts,c);}
+function tangent(P,x,y,m,c,len=90){const dx=1*P.sx,dy=-m*P.sy,L=Math.hypot(dx,dy)||1;line(P.X(x)-dx/L*len,P.Y(y)-dy/L*len,P.X(x)+dx/L*len,P.Y(y)+dy/L*len,c,2.4);}
+
+/* ================= الدروس ================= */
+const sl=(k,label,min,max,step,extra={})=>({t:'sl',k,label,min,max,step,...extra});
+const seg=(k,opts,extra={})=>({t:'seg',k,opts,...extra});
+
+/* ---------- 1) المعدلات المرتبطة ---------- */
+const rates={id:'rates',g:0,name:'المعدلات المرتبطة',en:'related rates',
+ s:{v:'ladder',L:10,lv:2,rv:2,q:5,ph:0},
+ hint:'كل كمية تتغير مع الزمن. شاهد كيف يرتبط معدل تغيرها بمعدل تغير الأخرى.',
+ reset(){this.s.ph=0;},
+ controls(){const s=this.s,c=[seg('v',[['ladder','السلّم المنزلق'],['ripple','الموجة الدائرية'],['tank','الخزان المخروطي']],{rebuild:1})];
+  if(s.v==='ladder')c.push(sl('L','طول السلّم (m)',5,15,1),sl('lv','سرعة ابتعاد الطرف الأسفل (m/s)',.5,4,.5));
+  if(s.v==='ripple')c.push(sl('rv','معدل تزايد نصف القطر (cm/s)',.5,5,.5));
+  if(s.v==='tank')c.push(sl('q','معدل صب الماء ÷ π  (m³/min)',1,20,1));
+  return c;},
+ theory:`<p>إذا ارتبطت كميتان أو أكثر بعلاقة، وكانت كلها تتغير مع الزمن ${M('t')}، فإننا نشتق العلاقة بالنسبة للزمن فنحصل على علاقة بين معدلات التغير.</p>
+ <div class="note"><b>خطوات الحل:</b> ارسم وسمِّ المتغيرات ← اكتب العلاقة ← عوّض <u>الثوابت فقط</u> ← اشتق بالنسبة إلى t ← عوّض قيم اللحظة المطلوبة.</div>
+ <div class="note"><b>خطأ شائع:</b> تعويض قيمة متغيرة قبل الاشتقاق، فيتحول المتغير إلى ثابت وتضيع مشتقته.</div>`,
+ key(){return this.s.v;},
+ ex(){return {
+  ladder:{q:`سلّم طوله ${M('10 m')} يستند طرفه الأعلى على حائط رأسي. ينزلق طرفه الأسفل مبتعداً عن الحائط بمعدل ${M('2 m/s')}. جد معدل انزلاق طرفه الأعلى عندما يكون طرفه الأسفل على بعد ${M('8 m')} من الحائط.`,
+   steps:[`نفرض ${M('x')} بُعد الطرف الأسفل و${M('y')} ارتفاع الطرف الأعلى. من فيثاغورس:${law('x² + y² = 100')}`,
+   `نشتق بالنسبة للزمن:${law(`2x ${F('dx','dt')} + 2y ${F('dy','dt')} = 0`)}`,
+   `عندما ${M('x = 8')}: ${M('y = √(100 − 64) = 6')}`,
+   `نعوّض:${law(`8(2) + 6 ${F('dy','dt')} = 0 ⇒ ${F('dy','dt')} = −${F('8','3')} m/s`)}الإشارة السالبة تعني أن الارتفاع يتناقص.`]},
+  ripple:{q:`سقط حجر في ماء ساكن فتكونت موجة دائرية يزداد نصف قطرها بمعدل ${M('2 cm/s')}. جد معدل تزايد مساحتها عندما يكون نصف القطر ${M('5 cm')}.`,
+   steps:[`العلاقة:${law('A = π r²')}`,`نشتق بالنسبة للزمن:${law(`${F('dA','dt')} = 2π r ${F('dr','dt')}`)}`,`نعوّض ${M('r = 5')} و${M('dr/dt = 2')}:${law(`${F('dA','dt')} = 2π(5)(2) = 20π cm²/s`)}`]},
+  tank:{q:`خزان على شكل مخروط قائم رأسه إلى الأسفل، ارتفاعه ${M('24 m')} ونصف قطر قاعدته ${M('12 m')}. يصب فيه الماء بمعدل ${M('5π m³/min')}. جد معدل ارتفاع الماء عندما يكون عمقه ${M('10 m')}.`,
+   steps:[`من تشابه المثلثين:${law(`${F('r','h')} = ${F('12','24')} ⇒ r = ${F('h','2')}`)}`,
+   `حجم الماء بدلالة متغير واحد:${law(`V = ${F('1','3')}π r² h = ${F('π h³','12')}`)}`,
+   `نشتق:${law(`${F('dV','dt')} = ${F('π h²','4')} ${F('dh','dt')}`)}`,
+   `نعوّض:${law(`5π = ${F('100π','4')} ${F('dh','dt')} ⇒ ${F('dh','dt')} = 0.2 m/min`)}`]}}[this.s.v];},
+ draw(dt){const s=this.s;s.ph+=dt;
+  if(s.v==='ladder'){const L=s.L,span=.97*L-.2*L,T=span/s.lv,u=(s.ph%(T+1.4));const x=.2*L+Math.min(u,T)*s.lv,y=Math.sqrt(L*L-x*x),dy=-x/y*s.lv;
+   const P=plane(-1.2,L*1.12,-1.4,L*1.05,area0(100,16),true),X=P.X,Y=P.Y;
+   ctx.fillStyle='rgba(120,150,200,.12)';ctx.fillRect(X(-1.2),Y(L*1.05),X(0)-X(-1.2),Y(0)-Y(L*1.05));
+   for(let k=0;k<L*1.05;k+=.7)line(X(-1.1),Y(k),X(0),Y(k+.6),'rgba(150,180,230,.2)',1);
+   line(X(0),Y(0),X(0),Y(L*1.05),WH,3);line(X(-1.2),Y(0),X(L*1.12),Y(0),WH,3);
+   ctx.beginPath();ctx.arc(X(0),Y(0),L*P.sx,-PI/2,0);ctx.setLineDash([3,7]);ctx.strokeStyle='rgba(255,255,255,.13)';ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+   const ux=x/L,uy=-y/L,nx=-uy*.22,ny=ux*.22;
+   for(const k of [1,-1])line(X(k*nx),Y(y+k*ny),X(x+k*nx),Y(k*ny),CY,3);
+   for(let i=1;i<12;i++){const f=i/12,cx=x*f,cyy=y*(1-f);line(X(cx+nx),Y(cyy+ny),X(cx-nx),Y(cyy-ny),'rgba(34,211,238,.7)',2);}
+   line(X(0),Y(0),X(x),Y(0),AM,5);line(X(0),Y(0),X(0),Y(y),PK,5);
+   dot(X(x),Y(0),AM,6);dot(X(0),Y(y),PK,6);
+   arrow(X(x)+8,Y(0)-14,X(x)+8+18+s.lv*12,Y(0)-14,AM);
+   arrow(X(0)+16,Y(y),X(0)+16,Y(y)+clamp(Math.abs(dy)*14,14,110),PK);
+   text('x = '+fmt(x),X(x/2),Y(0)+18,AM,14);text('y = '+fmt(y),X(0)-8,Y(y/2),PK,14,'right');
+   return `${col(AM,'dx/dt = '+fmt(s.lv))} m/s<br>x² + y² = ${fmt(L*L)}<br>${col(PK,'dy/dt = −(x/y)·dx/dt = '+fmt(dy))} m/s`;}
+  if(s.v==='ripple'){const rmax=10,T=rmax/s.rv,u=s.ph%(T+1.2),r=Math.min(u,T)*s.rv;
+   const b=area0(96,14),cx=b.x+b.w/2,cy=b.y+b.h/2,k=Math.min(b.w/2,b.h/1.15)/rmax,sq=.56;
+   for(let i=1;i<=rmax;i++){ctx.beginPath();ctx.ellipse(cx,cy,i*k,i*k*sq,0,0,2*PI);ctx.strokeStyle='rgba(120,170,230,.11)';ctx.lineWidth=1;ctx.stroke();}
+   ctx.beginPath();ctx.ellipse(cx,cy,r*k,r*k*sq,0,0,2*PI);ctx.fillStyle='rgba(34,211,238,.15)';ctx.fill();
+   for(let i=0;i<4;i++){const rr=r-i*.65;if(rr<=0)break;ctx.beginPath();ctx.ellipse(cx,cy,rr*k,rr*k*sq,0,0,2*PI);ctx.strokeStyle=`rgba(34,211,238,${.95-i*.25})`;ctx.lineWidth=i?1.5:3.5;ctx.stroke();}
+   const a=-.5,ex=cx+r*k*Math.cos(a),ey=cy+r*k*sq*Math.sin(a);line(cx,cy,ex,ey,AM,3);dot(cx,cy,WH,4);dot(ex,ey,AM,5);text('r = '+fmt(r),(cx+ex)/2,(cy+ey)/2-14,AM,15);
+   if(u<.8){const h=(1-u/.8)*b.h*.35;dot(cx,cy-h,'#bfeaff',6);}
+   return `${col(AM,'dr/dt = '+fmt(s.rv))} cm/s<br>A = πr² = ${fmt(r*r)}π cm²<br>${col(CY,'dA/dt = 2πr·dr/dt = '+fmt(2*r*s.rv)+'π')} cm²/s`;}
+  const Hh=24,R=12,Vmax=Hh**3/12,h0=3,V0=h0**3/12,T=(Vmax*.93-V0)/s.q,sim=(s.ph*2.2)%(T+3),V=V0+Math.min(sim,T)*s.q,h=Math.cbrt(12*V),dh=4*s.q/(h*h);
+  const P=plane(-R*1.55,R*1.55,-2.5,Hh+5,area0(96,14),true),X=P.X,Y=P.Y,rr=h/2,sq=.22;
+  const ell=(yy,r,f,st,w=2)=>{ctx.beginPath();ctx.ellipse(X(0),Y(yy),r*P.sx,r*P.sx*sq,0,0,2*PI);if(f){ctx.fillStyle=f;ctx.fill();}ctx.strokeStyle=st;ctx.lineWidth=w;ctx.stroke();};
+  poly([[X(0),Y(0)],[X(-rr),Y(h)],[X(rr),Y(h)]],'rgba(34,211,238,.28)');ell(h,rr,'rgba(34,211,238,.38)',CY);
+  line(X(0),Y(0),X(-R),Y(Hh),WH,2);line(X(0),Y(0),X(R),Y(Hh),WH,2);ell(Hh,R,null,WH);
+  if(sim<T){for(let i=0;i<14;i++){const f=(i/14+time*1.4)%1;dot(X(-R*.35)+Math.sin(i*5)*2,lerp(Y(Hh+4),Y(h),f),'#8be9ff',2.5,false);}line(X(-R*.35),Y(Hh+4),X(-R*.35),Y(h),'rgba(139,233,255,.35)',5);}
+  line(X(0),Y(0),X(0),Y(h),AM,3,[6,5]);line(X(0),Y(h),X(rr),Y(h),PK,3);
+  text('h = '+fmt(h),X(0)+8,Y(h/2),AM,15,'left');text('r = h/2 = '+fmt(rr),X(rr/2),Y(h)-14,PK,13);
+  line(X(R+2.6),Y(0),X(R+2.6),Y(Hh),MU,1);text('24 m',X(R+3),Y(Hh/2),MU,12,'left');text('r = 12 m',X(0),Y(Hh)-R*P.sx*sq-12,MU,12);
+  return `${col(CY,'dV/dt = '+fmt(s.q)+'π')} m³/min<br>V = πh³/12<br>${col(AM,'dh/dt = 4(dV/dt)/(πh²) = '+fmt(dh,3))} m/min`;
+ }
+};
+
+/* ---------- 2) رول والقيمة المتوسطة ---------- */
+const MF={
+ par:{n:'x² − 4x',f:x=>x*x-4*x,d:x=>2*x-4,dom:[-2,6],y:[-6,13],a:-1,b:5},
+ cub:{n:'x³ − x',f:x=>x*x*x-x,d:x=>3*x*x-1,dom:[-2,2],y:[-7,7],a:-1,b:2},
+ sin:{n:'sin x',f:Math.sin,d:Math.cos,dom:[-1,7],y:[-1.8,1.8],a:0,b:3},
+ abs:{n:'|x|',f:Math.abs,d:Math.sign,dom:[-3,3],y:[-.8,3.4],a:-2,b:2,bad:1}};
+const mvt={id:'mvt',g:0,name:'رول والقيمة المتوسطة',en:'rolle · mvt',
+ s:{v:'par',a:-1,b:5,ph:0},
+ hint:'المماس المتحرك يبحث عن لحظة يوازي فيها الوتر. عندها يتوهج ويحدد قيمة c.',
+ reset(){this.s.ph=0;},
+ controls(){const m=MF[this.s.v];return [seg('v',Object.entries(MF).map(([k,o])=>[k,M(o.n)]),{rebuild:1,on:s=>{s.a=MF[s.v].a;s.b=MF[s.v].b;}}),
+  sl('a','بداية الفترة a',m.dom[0],m.dom[1]-.5,.5,{on:s=>{if(s.b<s.a+.5)s.b=s.a+.5;}}),sl('b','نهاية الفترة b',m.dom[0]+.5,m.dom[1],.5,{on:s=>{if(s.a>s.b-.5)s.a=s.b-.5;}})];},
+ theory:`<p><b style="color:var(--amber)">مبرهنة القيمة المتوسطة:</b> إذا كانت ${M('f')} مستمرة على ${M('[a, b]')} وقابلة للاشتقاق على ${M('(a, b)')} فإنه يوجد على الأقل ${M('c ∈ (a, b)')} بحيث:</p>
+ ${law(`f′(c) = ${F('f(b) − f(a)','b − a')}`)}
+ <p><b style="color:var(--amber)">مبرهنة رول</b> حالة خاصة: إذا كان ${M('f(a) = f(b)')} فإن ${M('f′(c) = 0')}، أي أن المماس أفقي.</p>
+ <div class="note"><b>للنقاش:</b> اختر ${M('|x|')} على ${M('[−2, 2]')}. لماذا لا نجد c مع أن ${M('f(−2) = f(2)')}؟</div>`,
+ key(){return this.s.v==='cub'?'mv':'ro';},
+ ex(){return this.s.v==='cub'?{q:`جد قيمة ${M('c')} التي تحققها مبرهنة القيمة المتوسطة للدالة ${M('f(x) = x³ − x')} على الفترة ${M('[−1, 2]')}.`,
+  steps:[`الدالة كثيرة حدود، فهي مستمرة على ${M('[−1, 2]')} وقابلة للاشتقاق على ${M('(−1, 2)')}.`,`ميل الوتر:${law(`${F('f(2) − f(−1)','2 − (−1)')} = ${F('6 − 0','3')} = 2`)}`,`نساويه بالمشتقة:${law('3c² − 1 = 2 ⇒ c = ±1')}`,`${M('c = 1 ∈ (−1, 2)')} مقبولة، أما ${M('c = −1')} فتُرفض لأنها طرف الفترة.`]}
+ :{q:`هل تتحقق مبرهنة رول للدالة ${M('f(x) = x² − 4x')} على الفترة ${M('[−1, 5]')}؟ وإن تحققت فجد ${M('c')}.`,
+  steps:[`الشرط الأول: الدالة مستمرة على ${M('[−1, 5]')} لأنها كثيرة حدود.`,`الشرط الثاني: قابلة للاشتقاق على ${M('(−1, 5)')}.`,`الشرط الثالث:${law('f(−1) = 5 ، f(5) = 5')}`,`إذن:${law('f′(c) = 2c − 4 = 0 ⇒ c = 2 ∈ (−1, 5)')}`]};},
+ draw(dt){const s=this.s,m=MF[s.v];s.ph+=dt;const {a,b}=s,f=m.f,k=(f(b)-f(a))/(b-a);
+  const P=plane(m.dom[0]-.4,m.dom[1]+.4,m.y[0],m.y[1],area0(112,28));axes(P);curve(P,f,CY);
+  fill(P,()=>m.y[0],()=>m.y[0]+(m.y[1]-m.y[0])*.025,a,b,AM);
+  const ya=f(a),yb=f(b);curve(P,x=>ya+k*(x-a),AM,{thin:1,dash:[8,6]});
+  for(const [x,y,l] of [[a,ya,'a'],[b,yb,'b']]){line(P.X(x),P.Y(y),P.X(x),P.Y(m.y[0]),'rgba(251,191,36,.4)',1,[3,5]);dot(P.X(x),P.Y(y),AM,6);text(l,P.X(x),P.Y(m.y[0])-14,AM,15);}
+  const broken=m.bad&&a<0&&b>0,linear=m.bad&&!broken;
+  const cs=m.bad?[]:roots(x=>m.d(x)-k,a,b).filter(c=>c>a+1e-3&&c<b-1e-3);
+  const x=a+(b-a)*wave(s.ph*.7),slope=m.d(x),near=!broken&&(linear||Math.abs(slope-k)<Math.max(.12,(b-a)*.06));
+  cs.forEach((c,i)=>{tangent(P,c,f(c),k,GR,70);line(P.X(c),P.Y(f(c)),P.X(c),P.Y(0),GR,1,[3,4]);dot(P.X(c),P.Y(f(c)),GR,5);text('c = '+fmt(c),P.X(c),P.Y(f(c))+(i%2?24:-24),GR,14);});
+  if(!(m.bad&&Math.abs(x)<.03)){tangent(P,x,f(x),slope,near?GR:PK,110);dot(P.X(x),P.Y(f(x)),near?GR:PK,near?8:6);}
+  const rolle=Math.abs(ya-yb)<1e-6;
+  let st;if(broken){st=col(RD,'f′(0) غير موجودة ⇒ الشرط غير متحقق');dot(P.X(0),P.Y(0),RD,7);text('رأس حاد',P.X(0),P.Y(0)+18,RD,13);}
+  else if(linear)st=col(GR,'الدالة خطية هنا: كل c تحقق المبرهنة');
+  else st=col(GR,'c = { '+cs.map(c=>fmt(c)).join(' , ')+' }');
+  return `${col(AM,kv('ميل الوتر',fmt(k)))}${rolle?' · f(a)=f(b)':''}<br>${col(near?GR:PK,'f′(x) = '+fmt(slope))}<br><span dir="rtl">${st}</span>`;
+ }
+};
+
+/* ---------- 3) التقريب ---------- */
+const AP={
+ sq:{n:'√x',tab:'√26',f:Math.sqrt,d:x=>.5/Math.sqrt(x),a:25,h:1,r:6},
+ cr:{n:'∛x',tab:'∛8.12',f:Math.cbrt,d:x=>1/(3*Math.cbrt(x*x)),a:8,h:.12,r:6},
+ p4:{n:'x⁴',tab:'(1.02)⁴',f:x=>x**4,d:x=>4*x**3,a:1,h:.02,r:.8},
+ inv:{n:'1/x',tab:'1/2.1',f:x=>1/x,d:x=>-1/(x*x),a:2,h:.1,r:1.5}};
+const approx={id:'approx',g:0,name:'التقريب بالمشتقة',en:'linear approximation',
+ s:{v:'sq',h:1,zoom:1,auto:true,ph:0},
+ hint:'كلما كبّرنا الصورة قرب النقطة a التصق المماس بالمنحني. هذه هي فكرة التقريب.',
+ reset(){this.s.ph=0;this.s.auto=true;},
+ controls(){const m=AP[this.s.v];return [seg('v',Object.entries(AP).map(([k,o])=>[k,M(o.tab)]),{rebuild:1,on:s=>{s.h=AP[s.v].h;}}),
+  sl('h','الزيادة h',-+(m.r*.6).toFixed(2),+(m.r*.6).toFixed(2),m.r>=5?.01:.005),sl('zoom','التكبير حول النقطة a',1,12,.1,{on:s=>{s.auto=false;}}),
+  seg('auto',[[true,'تكبير تلقائي'],[false,'تكبير يدوي']])];},
+ theory:`<p>من نتائج مبرهنة القيمة المتوسطة، عندما تكون ${M('h')} صغيرة نستطيع تقريب قيمة الدالة بالانتقال على المماس بدلاً من المنحني:</p>
+ ${law('f(a + h) ≈ f(a) + h · f′(a)')}
+ <div class="note"><b>كيف نختار a؟</b> أقرب عدد إلى المطلوب تُحسب عنده الدالة بسهولة، مثل 25 للجذر التربيعي و8 للجذر التكعيبي.</div>`,
+ key(){return this.s.v;},
+ ex(){const E={
+  sq:['√26','f(x) = √x','a = 25 ، h = 1','f(25) = 5','f′(x) = '+F('1','2√x')+' ⇒ f′(25) = 0.1','√26 ≈ 5 + (1)(0.1) = 5.1'],
+  cr:['∛8.12','f(x) = ∛x','a = 8 ، h = 0.12','f(8) = 2','f′(x) = '+F('1','3∛x²')+' ⇒ f′(8) = '+F('1','12'),'∛8.12 ≈ 2 + 0.12 × '+F('1','12')+' = 2.01'],
+  p4:['(1.02)⁴','f(x) = x⁴','a = 1 ، h = 0.02','f(1) = 1','f′(x) = 4x³ ⇒ f′(1) = 4','(1.02)⁴ ≈ 1 + (0.02)(4) = 1.08'],
+  inv:['1/2.1','f(x) = '+F('1','x'),'a = 2 ، h = 0.1','f(2) = 0.5','f′(x) = −'+F('1','x²')+' ⇒ f′(2) = −0.25','1/2.1 ≈ 0.5 + (0.1)(−0.25) = 0.475']}[this.s.v];
+  return {q:`جد بصورة تقريبية قيمة ${M(E[0])} باستخدام نتيجة مبرهنة القيمة المتوسطة.`,steps:[`نختار الدالة:${law(E[1])}`,`نختار:${law(E[2])}`,`قيمة الدالة:${law(E[3])}`,`المشتقة:${law(E[4])}`,`نعوّض بالقانون:${law(E[5])}`]};},
+ draw(dt){const s=this.s,m=AP[s.v];if(s.auto){s.ph+=dt;s.zoom=+(1+7*wave(s.ph*.55)).toFixed(2);}
+  const {a}=m,h=s.h,fa=m.f(a),k=m.d(a),T=x=>fa+k*(x-a),x=a+h,real=m.f(x),est=T(x);
+  const rx=m.r/s.zoom,x0=a-rx,x1=a+rx,pts=[];for(let i=0;i<=40;i++){const u=x0+(x1-x0)*i/40;pts.push(m.f(u),T(u));}
+  const fin=pts.filter(isFinite),lo=Math.min(...fin),hi=Math.max(...fin),pad=(hi-lo)*.14||1;
+  const P=plane(x0,x1,lo-pad,hi+pad,area0(112,34,46));axes(P);curve(P,m.f,CY);curve(P,T,AM,{w:2,thin:1});
+  line(P.X(a),P.Y(fa),P.X(a),P.Y(P.y0),'rgba(255,255,255,.3)',1,[3,5]);dot(P.X(a),P.Y(fa),WH,6);text('a = '+fmt(a),P.X(a),P.Y(fa)-18,WH,14);
+  if(x>x0&&x<x1){arrow(P.X(a),P.Y(fa),P.X(x),P.Y(fa),PK,2);text('h = '+fmt(h,3),(P.X(a)+P.X(x))/2,P.Y(fa)+17,PK,13);
+   line(P.X(x),P.Y(fa),P.X(x),P.Y(est),VI,2.5,[5,4]);dot(P.X(x),P.Y(est),AM,5);dot(P.X(x),P.Y(real),CY,5);
+   line(P.X(x)+9,P.Y(est),P.X(x)+9,P.Y(real),RD,4);}
+  text('المنحني',P.box.x+8,P.box.y+P.box.h-30,CY,13,'left');text('المماس',P.box.x+8,P.box.y+P.box.h-10,AM,13,'left');
+  return `${col(AM,kv('التقريب','≈ '+fmt(est,6)))}<br>${col(CY,kv('الحاسبة',fmt(real,6)))}<br>${col(RD,kv('الخطأ',fmt(Math.abs(real-est),6)))} · ×${fmt(s.zoom,1)}`;
+ }
+};
+
+/* ---------- 4) دراسة الدالة ورسمها ---------- */
+const SK={
+ c3:{n:'x³ − 3x² + 4',f:x=>x**3-3*x*x+4,d:x=>3*x*x-6*x,d2:x=>6*x-6,x:[-2,4],y:[-4,8],
+  ext:[[0,4,'عظمى (0, 4)'],[2,0,'صغرى (2, 0)']],inf:[[1,2,'انقلاب (1, 2)']],int:[[-1,0],[2,0],[0,4]],
+  steps:['أوسع مجال: '+M('ℝ')+'.',`التقاطع مع المحورين: ${M('(0, 4)')} و${M('f(x) = (x+1)(x−2)² = 0')} فالنقاط ${M('(−1, 0), (2, 0)')}.`,'التناظر: لا تناظر مع محور الصادات ولا مع نقطة الأصل. المحاذيات: لا توجد لأنها كثيرة حدود.',`المشتقة الأولى:${law('f′(x) = 3x(x − 2) = 0 ⇒ x = 0 , 2')}متزايدة على ${M('{x : x < 0}')} و${M('{x : x > 2}')}، ومتناقصة على ${M('(0, 2)')}. عظمى محلية ${M('(0, 4)')} وصغرى محلية ${M('(2, 0)')}.`,`المشتقة الثانية:${law('f″(x) = 6x − 6 = 0 ⇒ x = 1')}محدبة عندما ${M('x < 1')}، ومقعرة عندما ${M('x > 1')}، ونقطة الانقلاب ${M('(1, 2)')}.`,'نصل النقاط بمنحنٍ أملس يحترم جدولي الإشارة.']},
+ q4:{n:'3x⁴ − 4x³',f:x=>3*x**4-4*x**3,d:x=>12*x**3-12*x*x,d2:x=>36*x*x-24*x,x:[-1.2,2],y:[-2,5],
+  ext:[[1,-1,'صغرى (1, −1)']],inf:[[0,0,'انقلاب (0, 0)'],[2/3,-16/27,'انقلاب']],int:[[0,0],[4/3,0]],
+  steps:['أوسع مجال: '+M('ℝ')+'.',`التقاطع: ${M('x³(3x − 4) = 0')} فالنقطتان ${M('(0, 0), (4/3, 0)')}.`,'لا تناظر ولا محاذيات.',`${law('f′(x) = 12x²(x − 1) = 0 ⇒ x = 0 , 1')}متناقصة عندما ${M('x < 1')} ومتزايدة عندما ${M('x > 1')}. صغرى ${M('(1, −1)')}. لاحظ أن ${M('x = 0')} ليست نهاية لأن الإشارة لم تتغير.`,`${law('f″(x) = 12x(3x − 2) = 0 ⇒ x = 0 , 2/3')}مقعرة عندما ${M('x < 0')} أو ${M('x > 2/3')}، ومحدبة على ${M('(0, 2/3)')}. الانقلاب ${M('(0, 0)')} و${M('(2/3, −16/27)')}.`,'نرسم المنحني.']},
+ w:{n:'x⁴ − 2x²',f:x=>x**4-2*x*x,d:x=>4*x**3-4*x,d2:x=>12*x*x-4,x:[-2,2],y:[-2,4],
+  ext:[[-1,-1,'صغرى (−1, −1)'],[0,0,'عظمى (0, 0)'],[1,-1,'صغرى (1, −1)']],inf:[[-1/Math.sqrt(3),-5/9,'انقلاب'],[1/Math.sqrt(3),-5/9,'انقلاب']],int:[[-Math.SQRT2,0],[0,0],[Math.SQRT2,0]],
+  steps:['أوسع مجال: '+M('ℝ')+'.',`التقاطع: ${M('x²(x² − 2) = 0')} فعند ${M('x = 0 , ±√2')}.`,`الدالة زوجية ${M('f(−x) = f(x)')} فهي متناظرة حول محور الصادات.`,`${law('f′(x) = 4x(x² − 1) = 0 ⇒ x = 0 , ±1')}عظمى ${M('(0, 0)')} وصغريان ${M('(±1, −1)')}.`,`${law('f″(x) = 12x² − 4 = 0 ⇒ x = ±1/√3')}نقطتا الانقلاب ${M('(±1/√3, −5/9)')}.`,'نرسم المنحني المتناظر.']},
+ rat:{n:'(x+1)/(x−1)',f:x=>(x+1)/(x-1),d:x=>-2/(x-1)**2,d2:x=>4/(x-1)**3,x:[-5,7],y:[-6,8],va:1,ha:1,
+  ext:[],inf:[],int:[[-1,0],[0,-1]],
+  steps:[`أوسع مجال: ${M('ℝ ∖ {1}')}.`,`التقاطع: ${M('(−1, 0)')} و${M('(0, −1)')}.`,`المحاذي الشاقولي ${M('x = 1')} والمحاذي الأفقي ${M('y = 1')}.`,`${law(`f′(x) = ${F('−2','(x − 1)²')} < 0`)}متناقصة على جزأي مجالها، ولا نهايات.`,`${law(`f″(x) = ${F('4','(x − 1)³')}`)}محدبة عندما ${M('x < 1')} ومقعرة عندما ${M('x > 1')}. لا توجد نقطة انقلاب لأن ${M('x = 1')} خارج المجال.`,'نرسم الفرعين مقتربين من المحاذيين.']},
+ bell:{n:'6/(x²+3)',f:x=>6/(x*x+3),d:x=>-12*x/(x*x+3)**2,d2:x=>(36*x*x-36)/(x*x+3)**3,x:[-6,6],y:[-.8,3],ha:0,
+  ext:[[0,2,'عظمى (0, 2)']],inf:[[-1,1.5,'انقلاب'],[1,1.5,'انقلاب']],int:[[0,2]],
+  steps:[`أوسع مجال: ${M('ℝ')} لأن ${M('x² + 3 ≠ 0')}.`,`التقاطع مع محور الصادات ${M('(0, 2)')}، ولا تقاطع مع محور السينات.`,`متناظرة حول محور الصادات. المحاذي الأفقي ${M('y = 0')}، ولا محاذي شاقولي.`,`${law(`f′(x) = ${F('−12x','(x² + 3)²')}`)}متزايدة عندما ${M('x < 0')} ومتناقصة عندما ${M('x > 0')}. عظمى ${M('(0, 2)')}.`,`${law(`f″(x) = ${F('36(x² − 1)','(x² + 3)³')}`)}نقطتا الانقلاب ${M('(±1, 3/2)')}.`,'نرسم المنحني.']}};
+const sketch={id:'sketch',g:0,name:'دراسة الدالة ورسمها',en:'curve sketching',
+ s:{v:'c3',ph:0},autoSteps:true,
+ hint:'اكشف خطوات الحل واحدة واحدة ليُبنى الرسم معها. المماس يتلوّن حسب إشارة المشتقة.',
+ reset(){this.s.ph=0;},
+ controls(){return [seg('v',Object.entries(SK).map(([k,o])=>[k,M(o.n)]),{rebuild:1})];},
+ theory:`<p>${col(GR,'● f′ &gt; 0')} الدالة متزايدة، و${col(RD,'● f′ &lt; 0')} متناقصة.<br>${col(CY,'● f″ &gt; 0')} المنحني مقعر، و${col(AM,'● f″ &lt; 0')} محدب.</p>
+ <div class="note"><b>تنبيه:</b> ${M('f′(c) = 0')} لا تكفي وحدها للنهاية، فلا بد من تغير إشارة ${M('f′')}. وكذلك نقطة الانقلاب تحتاج تغير إشارة ${M('f″')} عند نقطة من المجال.</div>
+ <div class="note"><b>المصطلح:</b> «مقعر» هنا تعني فتحة المنحني إلى الأعلى، و«محدب» فتحته إلى الأسفل. طابقه مع مصطلح كتابك.</div>`,
+ key(){return this.s.v;},
+ ex(){const m=SK[this.s.v];return {q:`ادرس الدالة ${M('f(x) = '+m.n)} ثم ارسمها.`,steps:m.steps};},
+ draw(dt){const s=this.s,m=SK[s.v],n=revealed();s.ph+=dt;
+  const b=area0(108,92,34),P=plane(m.x[0],m.x[1],m.y[0],m.y[1],b);axes(P);
+  if(n>=3){if(m.va!==undefined){line(P.X(m.va),b.y,P.X(m.va),b.y+b.h,VI,2,[8,6]);text('x = '+m.va,P.X(m.va)+8,b.y+14,VI,13,'left');}
+   if(m.ha!==undefined){line(b.x,P.Y(m.ha),b.x+b.w,P.Y(m.ha),VI,2,[8,6]);text('y = '+m.ha,b.x+b.w-6,P.Y(m.ha)-12,VI,13,'right');}}
+  const full=n>=6;
+  if(full){const prog=clamp((time-stepTime)/2.4,0,1),end=lerp(m.x[0],m.x[1],prog);curve(P,m.f,CY,{a:m.x[0],b:end});}
+  else curve(P,m.f,'rgba(160,190,230,.2)',{thin:1,w:1.6,dash:[4,6]});
+  if(n>=2)m.int.forEach(p=>dot(P.X(p[0]),P.Y(p[1]),WH,4.5));
+  if(n>=4)m.ext.forEach(p=>{dot(P.X(p[0]),P.Y(p[1]),PK,6.5);text(p[2],P.X(p[0]),P.Y(p[1])+(p[2].startsWith('عظمى')?-20:20),PK,13.5);});
+  if(n>=5)m.inf.forEach((p,i)=>{dot(P.X(p[0]),P.Y(p[1]),GR,6.5);text(p[2],P.X(p[0])+(i||m.inf.length===1?12:-12),P.Y(p[1])-4,GR,13,i||m.inf.length===1?'left':'right');});
+  const x=lerp(m.x[0],m.x[1],(s.ph*.085)%1),y=m.f(x),d=m.d(x),d2=m.d2(x),on=isFinite(y)&&(m.va===undefined||Math.abs(x-m.va)>.08);
+  if(on&&y>m.y[0]&&y<m.y[1]){const c=Math.abs(d)<.12?WH:d>0?GR:RD;tangent(P,x,y,d,c,64);dot(P.X(x),P.Y(y),c,6);}
+  const strip=(g,yy,label,pos,ng)=>{const N=220;for(let i=0;i<N;i++){const u=m.x[0]+(m.x[1]-m.x[0])*(i+.5)/N,v=g(u);ctx.fillStyle=isFinite(v)?(v>0?pos:ng):'#000';ctx.fillRect(P.X(m.x[0])+b.w*i/N,yy,b.w/N+.6,15);}
+   text(label,b.x+5,yy+8,'#fff',12,'left','JetBrains Mono');
+   for(let i=1;i<10;i++){const u=lerp(m.x[0],m.x[1],i/10),v=g(u);if(isFinite(v)&&Math.abs(v)>1e-6)text(v>0?'+':'−',P.X(u),yy+8,'#fff',13);}
+   line(P.X(x),yy-2,P.X(x),yy+17,'#fff',2);};
+  if(n>=4)strip(m.d,H-64,"f′",'rgba(52,211,153,.55)','rgba(251,113,133,.55)');
+  if(n>=5)strip(m.d2,H-38,"f″",'rgba(34,211,238,.45)','rgba(251,191,36,.45)');
+  if(!on)return 'x خارج المجال';
+  return `x = ${fmt(x)}<br>${col(d>0?GR:RD,'f′(x) = '+fmt(d)+(d>0?'  ↗':'  ↘'))}<br>${col(d2>0?CY:AM,'f″(x) = '+fmt(d2)+(d2>0?'  ∪':'  ∩'))}`;
+ }
+};
+
+/* ---------- 5) القيم العظمى والصغرى ---------- */
+const optim={id:'optim',g:0,name:'تطبيقات العظمى والصغرى',en:'optimization',
+ s:{v:'box',side:12,len:100,R:4*Math.SQRT2,x:1,auto:true,ph:0},
+ hint:'غيّر x وراقب النقطة على منحني الدالة. تبلغ القمة حين يصبح المماس أفقياً.',
+ reset(){this.s.ph=0;this.s.auto=true;},
+ prob(){const s=this.s;
+  if(s.v==='box'){const a=s.side;return {max:a/2,best:a/6,f:x=>x*(a-2*x)**2,d:x=>(a-2*x)*(a-6*x),sym:'V',u:'cm³'};}
+  if(s.v==='fence'){const L=s.len;return {max:L/2,best:L/4,f:x=>x*(L-2*x),d:x=>L-4*x,sym:'A',u:'m²'};}
+  const R=s.R;return {max:R,best:R/Math.SQRT2,f:x=>2*x*Math.sqrt(Math.max(0,R*R-x*x)),d:x=>2*(R*R-2*x*x)/Math.sqrt(Math.max(1e-9,R*R-x*x)),sym:'A',u:'cm²'};},
+ controls(){const s=this.s,p=this.prob();s.x=clamp(s.x,0,p.max);
+  const c=[seg('v',[['box','الصندوق المفتوح'],['fence','السياج والحائط'],['semi','مستطيل في نصف دائرة']],{rebuild:1,on:s=>{s.auto=true;s.ph=0;}})];
+  const reb={rebuild:1};
+  if(s.v==='box')c.push(sl('side','طول ضلع اللوح المربع (cm)',6,30,3,reb));
+  if(s.v==='fence')c.push(sl('len','طول السياج (m)',40,200,20,reb));
+  if(s.v==='semi')c.push(sl('R','نصف قطر نصف الدائرة (cm)',2,10,.01,reb));
+  c.push(sl('x',s.v==='box'?'ضلع المربع المقطوع x':s.v==='fence'?'العرض العمودي على الحائط x':'نصف قاعدة المستطيل x',0,+p.max.toFixed(2),.01,{on:s=>{s.auto=false;}}),
+   seg('auto',[[true,'حركة تلقائية'],[false,'تثبيت']]),{t:'btn',label:'★ اقفز إلى الحل الأمثل',on:s=>{s.auto=false;s.x=this.prob().best;}});
+  return c;},
+ theory:`<p><b style="color:var(--amber)">خطوات حل المسألة:</b></p><p>1. ارسم وافرض المتغيرات.<br>2. اكتب الدالة المطلوب جعلها أعظم أو أصغر ما يمكن.<br>3. اجعلها بمتغير واحد باستخدام العلاقة المساعدة.<br>4. حدد مجال المتغير.<br>5. جد ${M('f′(x) = 0')} ثم تأكد من نوع النقطة بالمشتقة الأولى أو الثانية.</p>`,
+ key(){return this.s.v;},
+ ex(){return {
+  box:{q:`لوح مربع طول ضلعه ${M('12 cm')}. قُطعت من أركانه أربعة مربعات متساوية ثم ثُنيت جوانبه ليكون صندوقاً مفتوحاً. جد طول ضلع المربع المقطوع ليكون الحجم أكبر ما يمكن.`,
+   steps:[`ليكن ضلع المقطوع ${M('x')}، فقاعدة الصندوق مربع ضلعه ${M('12 − 2x')} وارتفاعه ${M('x')}.`,`الدالة ومجالها:${law('V(x) = x(12 − 2x)² ، 0 < x < 6')}`,`المشتقة:${law('V′(x) = (12 − 2x)(12 − 6x) = 0')}`,`${M('x = 6')} تُرفض، و${M('x = 2')} مقبولة.`,`${M('V″(x) = 24x − 96')} و${M('V″(2) = −48 < 0')}، إذن عظمى، وأكبر حجم ${M('V = 128 cm³')}.`]},
+  fence:{q:`يراد تسييج قطعة أرض مستطيلة ملاصقة لحائط بسياج طوله ${M('100 m')} من ثلاث جهات. جد بعديها لتكون مساحتها أكبر ما يمكن.`,
+   steps:[`ليكن كل من الضلعين العموديين على الحائط ${M('x')}، فالضلع الموازي ${M('100 − 2x')}.`,law('A(x) = x(100 − 2x) = 100x − 2x²'),law('A′(x) = 100 − 4x = 0 ⇒ x = 25'),`${M('A″(x) = −4 < 0')} فهي عظمى. البعدان ${M('25 m')} و${M('50 m')}، والمساحة ${M('1250 m²')}.`]},
+  semi:{q:`جد بعدي أكبر مستطيل يوضع داخل نصف دائرة نصف قطرها ${M('4√2 cm')}، بحيث تنطبق قاعدته على قطرها.`,
+   steps:[`ليكن البعدان ${M('2x')} و${M('y')}، ومن الدائرة:${law('x² + y² = 32 ⇒ y = √(32 − x²)')}`,law('A(x) = 2x √(32 − x²) ، 0 < x < 4√2'),law(`A′(x) = ${F('64 − 4x²','√(32 − x²)')} = 0 ⇒ x = 4`),`إشارة ${M('A′')} تتحول من موجبة إلى سالبة فهي عظمى. البعدان ${M('8 cm')} و${M('4 cm')}، والمساحة ${M('32 cm²')}.`]}}[this.s.v];},
+ draw(dt){const s=this.s,p=this.prob();if(s.auto){s.ph+=dt;s.x=+(p.max*(.04+.92*wave(s.ph*.5))).toFixed(3);}
+  const x=clamp(s.x,0,p.max),val=p.f(x),narrow=W<640;
+  const top=104,A=narrow?{x:10,y:top,w:W-20,h:(H-top)*.55}:{x:10,y:top-10,w:W*.52,h:H-top};
+  const B=narrow?{x:40,y:A.y+A.h+14,w:W-58,h:H-A.y-A.h-38}:{x:W*.58,y:top+20,w:W*.39,h:H-top-60};
+  if(s.v==='box'){const a=s.side,b=a-2*x,th=PI/2*clamp(.5-.8*Math.cos(time*.75),0,1);
+   const yaw=.62+Math.sin(time*.25)*.25,tilt=.55,k=Math.min(A.w,A.h*1.25)/(a*1.35),cx=A.x+A.w/2,cy=A.y+A.h*.58;
+   const pr=(X,Y,Z)=>{const u=X*Math.cos(yaw)-Y*Math.sin(yaw),v=X*Math.sin(yaw)+Y*Math.cos(yaw);return [cx+u*k,cy+(v*Math.sin(tilt)-Z*Math.cos(tilt))*k];};
+   const h=b/2,c=Math.cos(th),sn=Math.sin(th);
+   const faces=[{p:[[-h,-h,0],[h,-h,0],[h,h,0],[-h,h,0]],c:'rgba(34,211,238,.32)'}];
+   for(const [ux,uy] of [[0,-1],[1,0],[0,1],[-1,0]]){const tx=-uy,ty=ux,e1=[ux*h+tx*h,uy*h+ty*h,0],e2=[ux*h-tx*h,uy*h-ty*h,0],o=[ux*x*c,uy*x*c,x*sn];faces.push({p:[e1,e2,[e2[0]+o[0],e2[1]+o[1],o[2]],[e1[0]+o[0],e1[1]+o[1],o[2]]],c:'rgba(99,102,241,.32)'});}
+   faces.map(f=>({...f,z:f.p.reduce((t,q)=>t+q[0]*Math.sin(yaw)+q[1]*Math.cos(yaw),0)})).sort((m,n)=>m.z-n.z).forEach(f=>poly(f.p.map(q=>pr(...q)),f.c,CY,1.8));
+   if(th<.25){const e=a/2;for(const [i,j] of [[1,1],[1,-1],[-1,1],[-1,-1]])poly([pr(i*h,j*h,0),pr(i*e,j*h,0),pr(i*e,j*e,0),pr(i*h,j*e,0)],'rgba(251,113,133,.16)',RD,1.2);}
+   text(`x = ${fmt(x)}   ،   ${fmt(a)} − 2x = ${fmt(b)}`,cx,A.y+A.h-14,AM,14);}
+  else if(s.v==='fence'){const L=s.len,len=L-2*x,k=Math.min(A.w*.88/L,(A.h-60)/(L/2)),cx=A.x+A.w/2,y0=A.y+34,w=len*k,h=x*k,l=cx-w/2;
+   ctx.fillStyle='rgba(148,163,184,.25)';ctx.fillRect(A.x+8,y0-16,A.w-16,16);for(let u=A.x+10;u<A.x+A.w-16;u+=16)line(u,y0,u+12,y0-16,'rgba(200,215,240,.35)',1);line(A.x+8,y0,A.x+A.w-8,y0,WH,3);text('الحائط',cx,y0-26,MU,13);
+   ctx.fillStyle='rgba(52,211,153,.2)';ctx.fillRect(l,y0,w,h);for(let i=l+14;i<l+w-8;i+=24)for(let j=y0+16;j<y0+h-8;j+=22)text('❦',i+Math.sin(time*2+i+j)*1.5,j,'rgba(52,211,153,.65)',12);
+   ctx.strokeStyle=AM;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(l,y0);ctx.lineTo(l,y0+h);ctx.lineTo(l+w,y0+h);ctx.lineTo(l+w,y0);ctx.stroke();
+   for(let i=0;i<=10;i++)dot(l+w*i/10,y0+h,AM,3,false);
+   text('x = '+fmt(x),l+w+8,y0+h/2,AM,14,w>A.w*.6?'right':'left');text(`${fmt(L)} − 2x = ${fmt(len)}`,cx,y0+h+18,AM,14);}
+  else{const R=s.R,y=Math.sqrt(Math.max(0,R*R-x*x)),k=Math.max(1,Math.min(A.w*.44/R,(A.h-50)/R)),cx=A.x+A.w/2,by=A.y+A.h/2+R*k/2;
+   ctx.beginPath();ctx.arc(cx,by,R*k,PI,2*PI);ctx.closePath();ctx.fillStyle='rgba(99,102,241,.14)';ctx.fill();ctx.strokeStyle=CY;ctx.lineWidth=2.5;ctx.stroke();
+   ctx.fillStyle='rgba(251,191,36,.2)';ctx.fillRect(cx-x*k,by-y*k,2*x*k,y*k);ctx.strokeStyle=AM;ctx.lineWidth=2.5;ctx.strokeRect(cx-x*k,by-y*k,2*x*k,y*k);
+   line(cx,by,cx+x*k,by-y*k,PK,2,[6,4]);dot(cx,by,WH,3.5);dot(cx+x*k,by-y*k,PK,6);text('R = '+fmt(R),cx+x*k/2-8,by-y*k/2-8,PK,13,'right');
+   text('2x = '+fmt(2*x),cx,by+18,AM,14);text('y = '+fmt(y),cx-x*k-8,by-y*k/2,AM,14,x>R*.7?'left':'right');}
+  const fmax=p.f(p.best),P=plane(0,p.max,0,fmax*1.2,B);axes(P,'x',p.sym);fill(P,p.f,()=>0,0,x,'rgba(34,211,238,.1)');curve(P,p.f,CY);
+  line(P.X(p.best),P.Y(0),P.X(p.best),P.Y(fmax),GR,1.4,[5,5]);
+  const best=Math.abs(x-p.best)<p.max*.025;tangent(P,x,val,clamp(p.d(x),-1e6,1e6),best?GR:PK,46);dot(P.X(x),P.Y(val),best?GR:PK,best?9:6);
+  if(best)text('القيمة العظمى ★',P.X(p.best),P.Y(fmax)-20,GR,14);
+  return `x = ${fmt(x)}<br>${col(CY,p.sym+' = '+fmt(val)+' '+p.u)}<br>${col(best?GR:PK,"d"+p.sym+"/dx = "+(x>=p.max-1e-3&&s.v==='semi'?'−∞':fmt(p.d(x))))}`;
+ }
+};
+
+/* ---------- 6) المجاميع العليا والسفلى ---------- */
+const RM={
+ sq:{n:'x²',f:x=>x*x,a:1,b:3,x:[-.2,3.5],y:[-1,10],crit:[0]},
+ cap:{n:'4 − x²',f:x=>4-x*x,a:-2,b:2,x:[-2.8,2.8],y:[-.8,4.8],crit:[0]},
+ sin:{n:'sin x',f:Math.sin,a:0,b:PI,x:[-.4,3.6],y:[-.2,1.35],crit:[PI/2]},
+ lin:{n:'3x − 3',f:x=>3*x-3,a:1,b:4,x:[-.2,4.5],y:[-1,10],crit:[]}};
+const riemann={id:'riemann',g:1,name:'المجاميع العليا والسفلى',en:'riemann sums',
+ s:{v:'sq',n:2,mode:'both',auto:false,ph:0},
+ hint:'زد عدد التجزئات وراقب المجموعين يقتربان من المساحة الدقيقة من الأسفل والأعلى.',
+ reset(){this.s.ph=0;this.s.n=2;},
+ controls(){return [seg('v',Object.entries(RM).map(([k,o])=>[k,M(o.n)]),{rebuild:1}),sl('n','عدد الفترات الجزئية n',1,80,1,{on:s=>{s.auto=false;}}),
+  seg('mode',[['low','السفلى L'],['up','العليا U'],['both','كلاهما']]),seg('auto',[[true,'زيادة n تلقائياً'],[false,'يدوي']],{on:s=>{s.ph=0;}})];},
+ theory:`<p>نجزّئ ${M('[a, b]')} إلى ${M('n')} فترات متساوية طول كل منها ${M('h = (b − a)/n')}. في كل فترة نأخذ أصغر قيمة ${M('mᵢ')} وأكبر قيمة ${M('Mᵢ')}:</p>
+ ${law('L = Σ h·mᵢ  ،  U = Σ h·Mᵢ')}${law(`L ≤ ${I('a','b')} f(x)dx ≤ U`)}
+ <p>والقيمة التقريبية للتكامل ${M('(L + U)/2')}.</p>
+ <div class="note"><b>انتبه:</b> أصغر قيمة وأكبرها ليستا دائماً عند طرفي الفترة، فقد تكونان عند نقطة حرجة داخلها. جرّب ${M('4 − x²')} مع ${M('n = 3')}.</div>`,
+ key(){return 'r';},
+ ex(){return {q:`جد قيمة تقريبية للتكامل ${M(I(1,3)+' x² dx')} باستخدام التجزئة ${M('σ = (1, 2, 3)')}.`,
+  steps:[`الدالة متزايدة على ${M('[1, 3]')} لأن ${M('f′(x) = 2x > 0')}.`,`في ${M('[1, 2]')}: ${M('h = 1 , m = 1 , M = 4')}<br>في ${M('[2, 3]')}: ${M('h = 1 , m = 4 , M = 9')}`,law('L = 1(1) + 1(4) = 5'),law('U = 1(4) + 1(9) = 13'),`التقريب:${law(`${F('L + U','2')} = 9`)}والقيمة الدقيقة ${M('26/3 ≈ 8.67')}.`]};},
+ draw(dt){const s=this.s,m=RM[s.v];if(s.auto){s.ph+=dt;s.n=Math.min(80,1+Math.floor(Math.pow((s.ph*.9)%10,2)*.8));}
+  const n=s.n,h=(m.b-m.a)/n,P=plane(m.x[0],m.x[1],m.y[0],m.y[1],area0(112,28,34));axes(P);let L=0,U=0;
+  for(let i=0;i<n;i++){const a=m.a+i*h,b=a+h,v=[m.f(a),m.f(b),...m.crit.filter(c=>c>a&&c<b).map(m.f)],lo=Math.min(...v),hi=Math.max(...v);L+=lo*h;U+=hi*h;
+   const x=P.X(a),w=P.X(b)-x,pulse=((time*.5)%1)*n,glowK=Math.max(0,1-Math.abs(pulse-i-.5));
+   const rect=(y,f,st)=>{ctx.fillStyle=f;ctx.fillRect(x,P.Y(y),w,P.Y(0)-P.Y(y));ctx.strokeStyle=st;ctx.lineWidth=n>40?.6:1.3;ctx.strokeRect(x,P.Y(y),w,P.Y(0)-P.Y(y));};
+   if(s.mode!=='low')rect(hi,`rgba(244,114,182,${.2+.25*glowK})`,PK);
+   if(s.mode!=='up')rect(lo,`rgba(34,211,238,${.25+.3*glowK})`,CY);}
+  curve(P,m.f,AM);dot(P.X(m.a),P.Y(0),WH,4);dot(P.X(m.b),P.Y(0),WH,4);
+  const ex=simpson(m.f,m.a,m.b);
+  const bw=Math.min(320,W-60),bx=W-bw-20,by=H-22,e=x=>bx+bw*clamp((x-ex*.5)/ex,0,1);
+  if(s.mode==='both'&&W>520){line(bx,by,bx+bw,by,'rgba(255,255,255,.25)',3);line(e(L),by,e(U),by,VI,7);dot(e(ex),by,AM,5);text('L',e(L),by-14,CY,13);text('U',e(U),by-14,PK,13);}
+  return `n = ${n} · h = ${fmt(h,3)}<br>${col(CY,'L = '+fmt(L,4))} · ${col(PK,'U = '+fmt(U,4))}<br>(L+U)/2 = ${fmt((L+U)/2,4)}<br>${col(AM,'∫ = '+fmt(ex,4))} · U−L = ${fmt(U-L,4)}`;
+ }
+};
+
+/* ---------- 7) المساحات ---------- */
+const AR={
+ c1:{two:0,n:'x³ − 4x',f:x=>x**3-4*x,g:()=>0,a:-2,b:2,x:[-2.6,2.6],y:[-4.6,4.6],lim:[-2.5,2.5]},
+ c2:{two:0,n:'x² − 1',f:x=>x*x-1,g:()=>0,a:-2,b:3,x:[-3,3.6],y:[-2,9],lim:[-2.5,3]},
+ c3:{two:0,n:'sin x',f:Math.sin,g:()=>0,a:0,b:2*PI,x:[-.6,7],y:[-1.7,1.7],lim:[0,2*PI]},
+ t1:{two:1,n:'x + 2 , x²',f:x=>x+2,g:x=>x*x,a:-1,b:2,x:[-2.2,2.8],y:[-1,6],lim:[-2,2.5]},
+ t2:{two:1,n:'x , x³',f:x=>x,g:x=>x**3,a:-1,b:1,x:[-1.6,1.6],y:[-1.7,1.7],lim:[-1.5,1.5]},
+ t3:{two:1,n:'sin x , cos x',f:Math.sin,g:Math.cos,a:PI/4,b:5*PI/4,x:[-.4,4.6],y:[-1.5,1.7],lim:[0,4.4]}};
+const areas={id:'areas',g:1,name:'المساحات',en:'area under curves',
+ s:{v:'c1',a:-2,b:2,ph:0},
+ hint:'الشريط المتحرك يجمع المساحة قطعة قطعة. لاحظ الفرق بين قيمة التكامل والمساحة.',
+ reset(){const m=AR[this.s.v];this.s.a=m.a;this.s.b=m.b;this.s.ph=0;},
+ controls(){const m=AR[this.s.v],on=s=>{s.ph=0;};return [seg('v',Object.entries(AR).map(([k,o])=>[k,M(o.n)]),{rebuild:1,on:s=>{this.reset();}}),
+  sl('a','الحد الأسفل a',+m.lim[0].toFixed(3),+m.lim[1].toFixed(3),.001,{on:s=>{if(s.a>s.b)s.b=s.a;on(s);}}),
+  sl('b','الحد الأعلى b',+m.lim[0].toFixed(3),+m.lim[1].toFixed(3),.001,{on:s=>{if(s.b<s.a)s.a=s.b;on(s);}}),
+  {t:'btn',label:'↺ حدود المثال',on:()=>this.reset()}];},
+ theory:`<p><b style="color:var(--amber)">المساحة بين المنحني ومحور السينات:</b> نجد أصفار الدالة داخل الفترة، ونجزّئ عندها، ثم نجمع القيم المطلقة:</p>
+ ${law(`A = |${I('a','c')} f dx| + |${I('c','b')} f dx|`)}
+ <p><b style="color:var(--amber)">المساحة بين منحنيين:</b> نحل ${M('f(x) = g(x)')}، ونكامل الفرق ${M('f − g')} على كل فترة ثم نأخذ المطلق.</p>
+ <div class="note"><b>خطأ شائع:</b> التكامل من a إلى b مباشرة دون تجزئة، فتلغي المساحات السالبة المساحات الموجبة.</div>`,
+ key(){return this.s.v;},
+ ex(){return {
+  c1:{q:`جد المساحة المحددة بمنحني ${M('f(x) = x³ − 4x')} ومحور السينات على ${M('[−2, 2]')}.`,steps:[`أصفار الدالة:${law('x(x² − 4) = 0 ⇒ x = −2 , 0 , 2')}`,law(`A₁ = ${I(-2,0)} (x³ − 4x)dx = [${F('x⁴','4')} − 2x²] = 4`),law(`A₂ = ${I(0,2)} (x³ − 4x)dx = −4`),`المساحة:${law('A = |4| + |−4| = 8')}بينما ${M(I(-2,2)+' f dx = 0')}.`]},
+  c2:{q:`جد المساحة المحددة بمنحني ${M('f(x) = x² − 1')} ومحور السينات على ${M('[−2, 3]')}.`,steps:[law('x² − 1 = 0 ⇒ x = ±1'),`على ${M('[−2, −1]')} التكامل ${M('4/3')}`,`على ${M('[−1, 1]')} التكامل ${M('−4/3')}`,`على ${M('[1, 3]')} التكامل ${M('20/3')}`,law(`A = ${F('4','3')} + ${F('4','3')} + ${F('20','3')} = ${F('28','3')}`)]},
+  c3:{q:`جد المساحة المحددة بمنحني ${M('y = sin x')} ومحور السينات على ${M('[0, 2π]')}.`,steps:[law('sin x = 0 ⇒ x = 0 , π , 2π'),law(`${I(0,'π')} sin x dx = [−cos x] = 2`),law(`${I('π','2π')} sin x dx = −2`),law('A = |2| + |−2| = 4')]},
+  t1:{q:`جد المساحة المحددة بالمنحنيين ${M('y = x²')} و${M('y = x + 2')}.`,steps:[`نقاط التقاطع:${law('x² − x − 2 = 0 ⇒ x = −1 , 2')}`,law(`A = |${I(-1,2)} (x + 2 − x²)dx|`),law(`= [${F('x²','2')} + 2x − ${F('x³','3')}] = ${F('10','3')} − (−${F('7','6')}) = ${F('9','2')}`)]},
+  t2:{q:`جد المساحة المحددة بالمنحنيين ${M('y = x³')} و${M('y = x')}.`,steps:[law('x³ − x = 0 ⇒ x = −1 , 0 , 1'),law(`|${I(-1,0)} (x − x³)dx| = |−${F('1','4')}|`),law(`|${I(0,1)} (x − x³)dx| = ${F('1','4')}`),law(`A = ${F('1','2')}`)]},
+  t3:{q:`جد المساحة المحصورة بين ${M('sin x')} و${M('cos x')} على ${M('[π/4, 5π/4]')}.`,steps:[`المنحنيان يتقاطعان عند طرفي الفترة، و${M('sin x ≥ cos x')} داخلها.`,law(`A = ${I('π/4','5π/4')} (sin x − cos x)dx`),law('= [−cos x − sin x] = 2√2')]}}[this.s.v];},
+ draw(dt){const s=this.s,m=AR[s.v];s.ph+=dt;const {a,b}=s,diff=x=>m.f(x)-m.g(x);
+  const P=plane(m.x[0],m.x[1],m.y[0],m.y[1],area0(118,28,34));axes(P);
+  const cuts=[a,...roots(diff,a,b).filter(r=>r>a+.002&&r<b-.002),b];
+  const prog=Math.min(1,(s.ph%8)/5.5),cur=lerp(a,b,prog);let area=0,sig=0,acc=0;
+  const parts=[];
+  for(let i=0;i<cuts.length-1;i++){const l=cuts[i],r=cuts[i+1],v=simpson(diff,l,r);area+=Math.abs(v);sig+=v;parts.push(v);
+   const pos=v>=0;fill(P,m.f,m.g,l,r,pos?'rgba(52,211,153,.13)':'rgba(251,113,133,.13)');
+   if(cur>l){const e=Math.min(r,cur);fill(P,m.f,m.g,l,e,pos?'rgba(52,211,153,.38)':'rgba(251,113,133,.38)');acc+=Math.abs(simpson(diff,l,e,80));}
+   if(r-l>(m.x[1]-m.x[0])*.07){const mid=(l+r)/2;text(fmt(Math.abs(v),3),P.X(mid),P.Y((m.f(mid)+m.g(mid))/2),'#fff',15,'center','JetBrains Mono');}}
+  curve(P,m.f,AM);if(m.two)curve(P,m.g,CY);
+  if(prog<1&&b>a){const x=cur;line(P.X(x),P.Y(m.f(x)),P.X(x),P.Y(m.g(x)),'#fff',3);dot(P.X(x),P.Y(m.f(x)),AM,4);dot(P.X(x),P.Y(m.g(x)),m.two?CY:WH,4);}
+  cuts.forEach(x=>{const y=m.f(x);line(P.X(x),P.Y(m.g(x)),P.X(x),P.Y(y),'rgba(255,255,255,.55)',1.2,[4,4]);dot(P.X(x),P.Y(m.g(x)),WH,4);});
+  if(m.two){const [n1,n2]=m.n.split(' , ');text('f = '+n1,P.box.x+6,H-32,AM,14,'left');text('g = '+n2,P.box.x+6,H-12,CY,14,'left');}
+  return `${col(GR,kv('المساحة المتراكمة',fmt(acc,3)))}<br>${col(AM,kv('المساحة الكلية',fmt(area,4)))}<br>${col(VI,'∫'+(m.two?'(f−g)':'f')+' dx = '+fmt(sig,4))}`;
+ }
+};
+
+/* ---------- 8) الإزاحة والمسافة ---------- */
+const DS={
+ q:{n:'3t² − 12t + 9',v:t=>3*t*t-12*t+9,s:t=>t**3-6*t*t+9*t,T:4,y:[-4.5,10.5]},
+ l:{n:'2t − 4',v:t=>2*t-4,s:t=>t*t-4*t,T:5,y:[-5,7]},
+ k:{n:'t² − 5t + 4',v:t=>t*t-5*t+4,s:t=>t**3/3-2.5*t*t+4*t,T:5,y:[-3,5]}};
+const motion={id:'motion',g:1,name:'الإزاحة والمسافة',en:'displacement · distance',
+ s:{v:'q',t:0,auto:true},
+ hint:'الجسم يتحرك على خط مستقيم. حين تتغير إشارة السرعة يعكس اتجاهه.',
+ reset(){this.s.t=0;this.s.auto=true;},
+ controls(){return [seg('v',Object.entries(DS).map(([k,o])=>[k,M(o.n)]),{rebuild:1,on:s=>{s.t=0;s.auto=true;}}),
+  sl('t','الزمن t (ثانية)',0,DS[this.s.v].T,.01,{on:s=>{s.auto=false;}}),seg('auto',[[true,'تشغيل الحركة'],[false,'تثبيت']])];},
+ theory:`<p><b style="color:var(--amber)">الإزاحة</b> تكامل السرعة كما هو، وقد تكون سالبة:</p>${law(`d = ${I('t₁','t₂')} v(t) dt`)}
+ <p><b style="color:var(--amber)">المسافة</b> تكامل مقدار السرعة، فنجزّئ عند أصفارها:</p>${law(`D = ${I('t₁','t₂')} |v(t)| dt`)}
+ <div class="note"><b>تذكّر:</b> ${M('v = ds/dt')} و${M('a = dv/dt')}. نشتق للنزول من الموقع إلى التعجيل، ونكامل للصعود.</div>`,
+ key(){return this.s.v;},
+ ex(){const E={
+  q:['3t² − 12t + 9','[0, 4]','3(t − 1)(t − 3) = 0 ⇒ t = 1 , 3','s(t) = t³ − 6t² + 9t',['4','−4','4'],'4 − 4 + 4 = 4','4 + 4 + 4 = 12'],
+  l:['2t − 4','[0, 5]','2t − 4 = 0 ⇒ t = 2','s(t) = t² − 4t',['−4','9'],'−4 + 9 = 5','4 + 9 = 13'],
+  k:['t² − 5t + 4','[0, 5]','(t − 1)(t − 4) = 0 ⇒ t = 1 , 4',`s(t) = ${F('t³','3')} − ${F('5t²','2')} + 4t`,['11/6','−9/2','11/6'],'11/6 − 9/2 + 11/6 = −5/6','11/6 + 9/2 + 11/6 = 49/6']}[this.s.v];
+  return {q:`جسم يتحرك على خط مستقيم سرعته ${M('v(t) = '+E[0]+' m/s')}. جد الإزاحة والمسافة المقطوعة في الفترة ${M(E[1])}.`,
+   steps:[`متى تنعدم السرعة؟${law(E[2])}`,`الدالة المقابلة:${law(E[3])}`,`تكاملات الفترات الجزئية على الترتيب: ${M(E[4].join(' , '))}`,`الإزاحة:${law(E[5]+' m')}`,`المسافة:${law(E[6]+' m')}`]};},
+ draw(dt){const s=this.s,m=DS[s.v];if(s.auto){s.t+=dt*.55;if(s.t>m.T+.9)s.t=0;}
+  const t=Math.min(s.t,m.T),v=m.v(t),pos=m.s(t),zeros=roots(m.v,0,m.T).filter(z=>z>.002&&z<m.T-.002);
+  let D=0;const cuts=[0,...zeros.filter(z=>z<t),t];for(let i=0;i<cuts.length-1;i++)D+=Math.abs(m.s(cuts[i+1])-m.s(cuts[i]));
+  let lo=0,hi=0;for(let i=0;i<=200;i++){const q=m.s(m.T*i/200);lo=Math.min(lo,q);hi=Math.max(hi,q);}
+  const pad=(hi-lo)*.08+.5,x0=lo-pad,x1=hi+pad,tx=36,tw=W-72,X=q=>tx+tw*(q-x0)/(x1-x0),ry=158;
+  line(tx,ry,tx+tw,ry,WH,2);const st=niceStep(x1-x0,tw);for(let q=Math.ceil(x0/st)*st;q<=x1;q+=st){line(X(q),ry-5,X(q),ry+5,MU,1.5);text(fmt(q),X(q),ry+18,MU,11,'center','JetBrains Mono');}
+  let lane=0;for(let i=0;i<cuts.length-1;i++){const p=m.s(cuts[i]),q=m.s(cuts[i+1]),y=ry-14-lane*8;if(Math.abs(q-p)>.02)arrow(X(p),y,X(q),y,q>=p?GR:RD,2.5);lane++;}
+  const px=X(pos);dot(px,ry,v>=0?GR:RD,11);text(Math.abs(v)<.15?'⏸':v>0?'▶':'◀',px,ry+1,'#04121a',11);
+  line(X(0),ry+28,X(pos),ry+28,VI,5);text('الإزاحة',(X(0)+X(pos))/2,ry+42,VI,12.5);
+  const P=plane(-.25,m.T+.35,m.y[0],m.y[1],{x:34,y:ry+62,w:W-68,h:Math.max(90,H-ry-86)});axes(P,'t','v');
+  const all=[0,...zeros,m.T];for(let i=0;i<all.length-1;i++){const l=all[i],r=Math.min(all[i+1],t);if(r>l)fill(P,m.v,()=>0,l,r,m.v((l+all[i+1])/2)>0?'rgba(52,211,153,.33)':'rgba(251,113,133,.33)');}
+  curve(P,m.v,AM,{a:0,b:m.T});zeros.forEach(z=>{dot(P.X(z),P.Y(0),WH,4.5);text('t = '+fmt(z),P.X(z),P.Y(0)-16,WH,12.5);});
+  line(P.X(t),P.Y(0),P.X(t),P.Y(v),'#fff',1.5,[4,4]);dot(P.X(t),P.Y(v),v>=0?GR:RD,6);
+  return `t = ${fmt(t)} s · ${col(AM,'v = '+fmt(v)+' m/s')}<br>${col(VI,kv('الإزاحة',fmt(pos)+' m'))}<br>${col(GR,kv('المسافة',fmt(D)+' m'))}`;
+ }
+};
+
+/* ---------- 9) الحجوم الدورانية ---------- */
+const VL={
+ root:{n:'y = √x',ax:'x',f:u=>Math.sqrt(Math.max(0,u)),a:0,b:4},
+ par:{n:'y = x²',ax:'x',f:u=>u*u,a:0,b:2},
+ sph:{n:'y = √(9−x²)',ax:'x',f:u=>Math.sqrt(Math.max(0,9-u*u)),a:-3,b:3},
+ cone:{n:'y = x/2',ax:'x',f:u=>u/2,a:0,b:4},
+ yax:{n:'y = x² (y)',ax:'y',f:u=>Math.sqrt(Math.max(0,u)),a:0,b:4}};
+const volume={id:'volume',g:1,name:'الحجوم الدورانية',en:'solids of revolution',
+ s:{v:'root',ang:360,n:12,disks:false,auto:true,ph:0,yaw:-.5,pitch:.38},
+ hint:'اسحب الرسم بإصبعك أو بالفأرة لتدوير المجسم. جرّب عرض الأقراص لترى أصل القانون.',
+ reset(){const s=this.s;s.ph=0;s.auto=true;s.yaw=-.5;s.pitch=.38;},
+ controls(){return [seg('v',Object.entries(VL).map(([k,o])=>[k,M(o.n)]),{rebuild:1,on:s=>{s.ph=0;}}),
+  sl('ang','زاوية دوران المنطقة (درجة)',0,360,1,{on:s=>{s.auto=false;}}),seg('auto',[[true,'دوران تلقائي'],[false,'تثبيت']],{on:s=>{s.ph=0;}}),
+  seg('disks',[[false,'السطح الأملس'],[true,'طريقة الأقراص']]),sl('n','عدد الأقراص',3,50,1,{on:s=>{s.disks=true;}})];},
+ theory:`<p>عند دوران المنطقة حول المحور يكون كل مقطع عمودي عليه قرصاً مساحته ${M('πr²')}، وبجمع الأقراص:</p>
+ <p>حول محور السينات:</p>${law(`V = π ${I('a','b')} y² dx`)}<p>حول محور الصادات:</p>${law(`V = π ${I('c','d')} x² dy`)}
+ <div class="note"><b>خطأ شائع:</b> نسيان تربيع الدالة أو نسيان ${M('π')}. وعند الدوران حول محور الصادات يجب كتابة ${M('x²')} بدلالة ${M('y')}.</div>`,
+ key(){return this.s.v;},
+ ex(){return {
+  root:{q:`جد حجم المجسم الناشئ من دوران المنطقة المحددة بالمنحني ${M('y = √x')} ومحور السينات على ${M('[0, 4]')} حول محور السينات.`,steps:[law('y² = x'),law(`V = π ${I(0,4)} x dx`),law(`= π [${F('x²','2')}] = 8π وحدة³`)]},
+  par:{q:`جد حجم المجسم الناشئ من دوران المنطقة تحت ${M('y = x²')} على ${M('[0, 2]')} حول محور السينات.`,steps:[law('y² = x⁴'),law(`V = π ${I(0,2)} x⁴ dx`),law(`= π [${F('x⁵','5')}] = ${F('32π','5')}`)]},
+  sph:{q:`برهن أن حجم الكرة التي نصف قطرها ${M('3')} يساوي ${M('36π')}.`,steps:[`الكرة تنشأ من دوران نصف الدائرة ${M('y = √(9 − x²)')} حول محور السينات.`,law(`V = π ${I(-3,3)} (9 − x²) dx`),law(`= π [9x − ${F('x³','3')}] = π(18 − (−18)) = 36π`)]},
+  cone:{q:`جد حجم المخروط الناشئ من دوران المنطقة تحت المستقيم ${M('y = x/2')} على ${M('[0, 4]')} حول محور السينات.`,steps:[law(`V = π ${I(0,4)} ${F('x²','4')} dx`),law(`= π [${F('x³','12')}] = ${F('16π','3')}`),`للتحقق: ${M('V = ⅓ π(2)²(4) = 16π/3')}`]},
+  yax:{q:`جد حجم المجسم الناشئ من دوران المنطقة المحددة بالمنحني ${M('y = x²')} ومحور الصادات والمستقيم ${M('y = 4')} (في الربع الأول) حول محور الصادات.`,steps:[`نكتب ${M('x²')} بدلالة ${M('y')}:${law('x² = y')}`,law(`V = π ${I(0,4)} y dy`),law(`= π [${F('y²','2')}] = 8π`)]}}[this.s.v];},
+ draw(dt){const s=this.s,m=VL[s.v];if(s.auto){s.ph+=dt;const c=(s.ph*.2)%1.5;s.ang=Math.round(360*clamp(c,0,1));}
+  const {a,b,f}=m,vert=m.ax==='y',ang=s.ang*PI/180;let rm=0;for(let i=0;i<=60;i++)rm=Math.max(rm,f(lerp(a,b,i/60)));
+  const ext=Math.max((b-a)/2+.5,rm+.4),mid=(a+b)/2,box=area0(100,16),k=Math.min(box.w,box.h)/(2.25*ext),cx=box.x+box.w/2,cy=box.y+box.h/2;
+  const yaw=s.yaw+(drag?0:Math.sin(time*.3)*.14),pitch=s.pitch;
+  const pr=(x,y,z)=>{const x1=x*Math.cos(yaw)+z*Math.sin(yaw),z1=-x*Math.sin(yaw)+z*Math.cos(yaw),y1=y*Math.cos(pitch)-z1*Math.sin(pitch),z2=y*Math.sin(pitch)+z1*Math.cos(pitch),p=1/(1-z2/(ext*7));return [cx+x1*k*p,cy-y1*k*p,z2];};
+  const pt=(u,r,th)=>{const c=r*Math.cos(th),d=r*Math.sin(th),w=u-mid;return vert?pr(c,w,d):pr(w,c,d);};
+  const faces=[];const add=(q,fc,st)=>faces.push({q,fc,st,z:q.reduce((t,p)=>t+p[2],0)/q.length});
+  const NT=Math.max(1,Math.round(48*s.ang/360));
+  const shade=(th,al)=>{const l=.5+.5*Math.cos(th-.7);return `rgba(${(20+l*45)|0},${(110+l*115)|0},${(170+l*70)|0},${al})`;};
+  if(!s.disks&&s.ang>0){const NU=28;for(let i=0;i<NU;i++){const u=lerp(a,b,i/NU),v=lerp(a,b,(i+1)/NU),r=f(u),q=f(v);for(let j=0;j<NT;j++){const t=ang*j/NT,w=ang*(j+1)/NT;add([pt(u,r,t),pt(v,q,t),pt(v,q,w),pt(u,r,w)],shade(t,.5),'rgba(150,235,255,.2)');}}
+   for(const e of [a,b]){const r=f(e);if(r>.02)for(let j=0;j<NT;j++)add([pt(e,0,0),pt(e,r,ang*j/NT),pt(e,r,ang*(j+1)/NT)],'rgba(99,102,241,.35)',null);}}
+  let approxV=0;
+  if(s.disks){const du=(b-a)/s.n;for(let i=0;i<s.n;i++){const u=a+i*du,v=u+du*.86,r=f(u+du/2);approxV+=PI*r*r*du;if(s.ang<=0||r<.02)continue;
+    const NN=Math.max(1,Math.round(26*s.ang/360));for(let j=0;j<NN;j++){const t=ang*j/NN,w=ang*(j+1)/NN;add([pt(u,r,t),pt(v,r,t),pt(v,r,w),pt(u,r,w)],shade(t,.62),null);add([pt(v,0,0),pt(v,r,t),pt(v,r,w)],i%2?'rgba(251,191,36,.42)':'rgba(244,114,182,.38)',null);}
+    ctx.lineWidth=1;}}
+  const axis=(p,q,l,c)=>{arrow(p[0],p[1],q[0],q[1],c,1.6);text(l,q[0]+10,q[1]-8,c,14);};
+  const O=(x,y,z)=>pr(x,y,z);
+  if(vert){axis(O(0,a-mid-.6,0),O(0,b-mid+.9,0),'y',AM);axis(O(-rm-.4,a-mid,0),O(rm+1,a-mid,0),'x',MU);}
+  else{axis(O(a-mid-.7,0,0),O(b-mid+.9,0,0),'x',AM);axis(O(-mid,-rm-.4,0),O(-mid,rm+.8,0),'y',MU);}
+  faces.sort((p,q)=>p.z-q.z).forEach(F_=>poly(F_.q,F_.fc,F_.st,.7));
+  const region=th=>{const q=[pt(a,0,0)];for(let i=0;i<=60;i++){const u=lerp(a,b,i/60);q.push(pt(u,f(u),th));}q.push(pt(b,0,0));return q;};
+  poly(region(0),'rgba(251,191,36,.14)',AM,2);
+  if(s.ang>0&&s.ang<360)poly(region(ang),'rgba(251,191,36,.28)','#fff',2);
+  const um=lerp(a,b,wave(time*.7)*.8+.1),rr=f(um),ring=[];for(let j=0;j<=48;j++)ring.push(pt(um,rr,ang*j/48));
+  if(s.ang>0){ctx.beginPath();ring.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.strokeStyle=PK;ctx.lineWidth=2.6;ctx.stroke();}
+  const c0=pt(um,0,0),c1=pt(um,rr,0);line(c0[0],c0[1],c1[0],c1[1],PK,2.6);dot(c1[0],c1[1],PK,4);text('r = '+fmt(rr),c1[0]+10,c1[1]-12,PK,13,'left');
+  const V=simpson(u=>f(u)**2,a,b,400);
+  return `${col(AM,'V = '+fmt(V,3)+'π ≈ '+fmt(V*PI,3))}<br>θ = ${s.ang}° ${s.disks?'<br>'+col(PK,kv('مجموع '+s.n+' قرصاً','≈ '+fmt(approxV,3))):''}`;
+ }
+};
+
+/* ---------- 10) الاختبار ---------- */
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const frac=(n,d)=>{const g=gcd(n,d)||1;n/=g;d/=g;if(d<0){n=-n;d=-d;}return d===1?neg(n):`${n<0?'−':''}${Math.abs(n)}/${d}`;};
+const Q=[
+ ()=>{const k=rnd([2,4,6,8,10]);return {t:'مبرهنة رول',q:`قيمة c التي تحققها مبرهنة رول للدالة ${M(`f(x) = x² − ${k}x`)} على ${M(`[0, ${k}]`)} هي:`,a:`${k/2}`,w:[`${k}`,`${k/4}`,`${k/2+1}`,`0`],why:M(`f′(c) = 2c − ${k} = 0 ⇒ c = ${k/2}`)};},
+ ()=>{const a=rnd([0,1,2,3]),b=a+rnd([2,4,6]);return {t:'القيمة المتوسطة',q:`قيمة c لمبرهنة القيمة المتوسطة للدالة ${M('f(x) = x²')} على ${M(`[${a}, ${b}]`)}:`,a:`${(a+b)/2}`,w:[`${a+b}`,`${b-a}`,`${(a+b)/2+1}`,`${b}`],why:`ميل الوتر ${M(`${a+b}`)}، ومنه ${M(`2c = ${a+b}`)}`};},
+ ()=>{const r=rnd([3,4,5,6,7]),v=rnd([2,3,4]);return {t:'معدلات مرتبطة',q:`دائرة يزداد نصف قطرها بمعدل ${M(v+' cm/s')}. معدل تزايد مساحتها عندما ${M('r = '+r)}:`,a:`${2*r*v}π`,w:[`${r*v}π`,`${r*r*v}π`,`${2*r}π`,`${r*r}π`],why:M(`dA/dt = 2πr · dr/dt = 2π(${r})(${v})`)};},
+ ()=>{const k=rnd([1,2,3]),v=rnd([1,2,3]),x=4*k,y=3*k;return {t:'معدلات مرتبطة',q:`سلّم طوله ${M(5*k+' m')} ينزلق طرفه الأسفل مبتعداً بمعدل ${M(v+' m/s')}. معدل تغير ارتفاع طرفه الأعلى عندما يبعد الأسفل ${M(x+' m')}:`,a:frac(-4*v,3),w:[frac(4*v,3),frac(-3*v,4),frac(3*v,4),neg(-v)],why:M(`dy/dt = −(x/y)·dx/dt = −(${x}/${y})(${v})`)};},
+ ()=>{const n=rnd([4,5,6,7,8,9]),h=rnd([1,2]);return {t:'التقريب',q:`باستخدام التقريب، ${M(`√${n*n+h}`)} تساوي تقريباً:`,a:fmt(n+h/(2*n),3),w:[fmt(n+h/n,3),fmt(n+2*h/n,3),fmt(n+h/(4*n),3),fmt(n+h,3)],why:M(`${n} + ${h} × 1/(2·${n})`)};},
+ ()=>{const k=rnd([1,2,3]);return {t:'النهايات',q:`القيمة العظمى المحلية للدالة ${M(`f(x) = x³ − ${3*k*k}x`)} هي:`,a:`${2*k**3}`,w:[neg(-2*k**3),`${4*k**3}`,`${k**3}`,`${3*k*k}`],why:`تنعدم المشتقة عند ${M('x = ±'+k)}، والعظمى عند ${M('x = −'+k)}.`};},
+ ()=>{const k=rnd([1,2,3,4]);return {t:'الانقلاب',q:`الإحداثي السيني لنقطة انقلاب ${M(`f(x) = x³ − ${3*k}x² + 5`)}:`,a:`${k}`,w:[`${2*k}`,`0`,neg(-k),`${3*k}`],why:M(`f″(x) = 6x − ${6*k} = 0 ⇒ x = ${k}`)};},
+ ()=>{const L=rnd([40,60,80,120,160]);return {t:'تطبيقات العظمى',q:`أكبر مساحة لأرض مستطيلة ملاصقة لحائط تُسيّج من ثلاث جهات بسياج طوله ${M(L+' m')}:`,a:`${L*L/8}`,w:[`${L*L/16}`,`${L*L/4}`,`${L*L/9}`,`${L*L/12}`],why:M(`x = ${L/4} ، A = ${L/4} × ${L/2}`)};},
+ ()=>{const a=rnd([6,12,18,24]);return {t:'تطبيقات العظمى',q:`لوح مربع ضلعه ${M(a+' cm')} يُصنع منه صندوق مفتوح. ضلع المربع المقطوع الذي يعطي أكبر حجم:`,a:`${a/6}`,w:[`${a/2}`,`${a/3}`,`${a/4}`,`${a/12}`],why:M(`V′ = (${a} − 2x)(${a} − 6x) = 0 ⇒ x = ${a/6}`)};},
+ ()=>{const b=rnd([2,3,4,5]);return {t:'التكامل المحدد',q:`قيمة ${M(I(0,b)+' 3x² dx')} هي:`,a:`${b**3}`,w:[`${3*b*b}`,`${6*b}`,`${b*b}`,`${3*b**3}`],why:M(`[x³] = ${b}³`)};},
+ ()=>{const k=rnd([1,2,3,4,6]);return {t:'المساحة',q:`المساحة المحصورة بين ${M('y = x²')} و${M(`y = ${k===1?'':k}x`)}:`,a:frac(k**3,6),w:[frac(k**3,3),frac(k**3,2),frac(k**2,6),frac(5*k**3,6)],why:M(`∫₀^${k} (${k}x − x²)dx = ${k}³/6`)};},
+ ()=>{const k=rnd([1,2,3]),T=k+rnd([2,3]);return {t:'المسافة',q:`جسم سرعته ${M(`v = 2t − ${2*k}`)}. المسافة المقطوعة في ${M(`[0, ${T}]`)}:`,a:`${k*k+(T-k)**2}`,w:[neg(T*T-2*k*T),`${T*T}`,`${k*k+(T-k)**2+k}`,`${2*(T-k)**2+1}`],why:`نجزّئ عند ${M('t = '+k)}: ${M(`${k*k} + ${(T-k)**2}`)}`};},
+ ()=>{const b=rnd([2,3,4,6]);return {t:'الحجوم',q:`حجم المجسم الناشئ من دوران ${M('y = √x')} على ${M(`[0, ${b}]`)} حول محور السينات:`,a:`${frac(b*b,2)}π`,w:[`${b*b}π`,`${frac(b,2)}π`,`${frac(2*b*b,3)}π`,`${frac(b**3,3)}π`],why:M(`V = π∫x dx = π·${b}²/2`)};}];
+const quiz={id:'quiz',g:2,name:'اختبر نفسك',en:'quiz',
+ s:{q:null,done:false,score:0,total:0,streak:0,bag:[]},
+ hint:'الأسئلة تتولد بأرقام جديدة في كل مرة.',
+ sparks:[],
+ reset(){const s=this.s;s.score=s.total=s.streak=0;s.bag=[];this.next();renderQuiz();},
+ next(){const s=this.s;if(!s.bag.length)s.bag=shuffle(Q.map((_,i)=>i));const q=Q[s.bag.pop()]();const w=shuffle([...new Set(q.w)].filter(v=>v!==q.a)).slice(0,3);let k=1;while(w.length<3){const v=q.a.replace(/\d+(\.\d+)?/,n=>String(+(+n+k).toFixed(3)));k++;if(v!==q.a&&!w.includes(v))w.push(v);if(k>20)break;}q.opts=shuffle([q.a,...w]);s.q=q;s.done=false;},
+ draw(dt){const s=this.s,cx=W/2,cy=H/2+10,R=Math.min(W,H)*.3;
+  for(let r=0;r<3;r++){ctx.save();ctx.translate(cx,cy);ctx.rotate(r*1.05+time*.12);ctx.beginPath();ctx.ellipse(0,0,R*(1+r*.22),R*(.42+r*.1),0,0,2*PI);ctx.strokeStyle='rgba(52,211,153,.2)';ctx.lineWidth=1.2;ctx.stroke();
+   for(let j=0;j<4;j++){const t=time*(.6+r*.2)+j*PI/2;dot(R*(1+r*.22)*Math.cos(t),R*(.42+r*.1)*Math.sin(t),r===1?AM:CY,3.5);}ctx.restore();}
+  const pc=s.total?s.score/s.total:0;ctx.lineCap='round';ctx.beginPath();ctx.arc(cx,cy,R*.55,0,2*PI);ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=10;ctx.stroke();
+  if(pc){ctx.beginPath();ctx.arc(cx,cy,R*.55,-PI/2,-PI/2+2*PI*pc);ctx.strokeStyle=GR;ctx.stroke();}
+  text(s.total?Math.round(pc*100)+'%':'∫',cx,cy-6,'#fff',s.total?R*.28:R*.5);text(s.total?`${s.score} من ${s.total}`:'ابدأ بالإجابة',cx,cy+R*.28,MU,15);
+  for(let i=this.sparks.length-1;i>=0;i--){const p=this.sparks[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=240*dt;p.l-=dt*.8;if(p.l<=0){this.sparks.splice(i,1);continue;}ctx.globalAlpha=p.l;dot(p.x,p.y,p.c,3);ctx.globalAlpha=1;}
+  return '';}
+};
+
+/* ================= الواجهة ================= */
+const LESSONS=[rates,mvt,approx,sketch,optim,riemann,areas,motion,volume,quiz];
+const GRP=[['تطبيقات التفاضل',CY],['التكامل وتطبيقاته',AM],['المراجعة',GR]];
+let cur=rates,stepTime=0,drag=null;
+const shown={};
+const stepKey=()=>cur.id+':'+(cur.key?cur.key():'');
+function revealed(){return shown[stepKey()]||0;}
+
+const nav=$('#nav');let lastG=-1;
+LESSONS.forEach((l,i)=>{if(l.g!==lastG){lastG=l.g;const g=document.createElement('span');g.className='grp';g.textContent=GRP[l.g][0];g.style.color=GRP[l.g][1];nav.appendChild(g);}
+ const b=document.createElement('button');b.type='button';b.dataset.id=l.id;b.innerHTML=l.name+`<small>${l.en}</small>`;b.onclick=()=>open_(l);nav.appendChild(b);});
+function moveInd(){const b=nav.querySelector('button.on');if(!b)return;$('#ind').style.left=b.offsetLeft+'px';$('#ind').style.width=b.offsetWidth+'px';}
+
+function open_(l){cur=l;document.body.style.setProperty('--accent',GRP[l.g][1]);
+ nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===l.id));
+ const b=nav.querySelector('button.on'),nr=nav.getBoundingClientRect(),br=b.getBoundingClientRect();nav.scrollBy({left:(br.left+br.width/2)-(nr.left+nr.width/2),behavior:'smooth'});
+ requestAnimationFrame(moveInd);$('#hint').textContent=l.hint;$('#live').innerHTML='';lastLive='';stepTime=time;clearPen();
+ $('#stage').style.cursor=l===volume?'grab':'default';
+ if(l===quiz){if(!l.s.q)l.next();renderQuiz();}else{if(!l.opened){l.opened=1;}render();}
+ try{history.replaceState(null,'','#'+l.id);}catch(e){}
+}
+
+const sliders=[],segs=[];
+function render(){
+ const side=$('#side'),n=LESSONS.indexOf(cur)+1;sliders.length=0;segs.length=0;
+ side.innerHTML=`<div class="panel"><div class="tag">// ${String(n).padStart(2,'0')} — ${cur.en}</div><h2>${cur.name}</h2><div id="ctrls"></div></div>
+ <div class="term"><div class="term-bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>solution.step_by_step</span></div><div class="term-body" id="ex"></div></div>
+ <div class="panel"><h3>الفكرة الرياضية</h3>${cur.theory}</div>`;
+ const host=$('#ctrls');
+ for(const c of cur.controls()){
+  if(c.t==='sl'){const el=document.createElement('label');el.className='sl';el.innerHTML=`<span>${c.label}<b></b></span><input type="range" id="in_${c.k}" min="${c.min}" max="${c.max}" step="${c.step}">`;
+   const inp=el.querySelector('input'),out=el.querySelector('b');host.appendChild(el);
+   const l=cur,obj={c,inp,out,last:null};sliders.push(obj);
+   inp.oninput=()=>{l.s[c.k]=parseFloat(inp.value);c.on&&c.on(l.s);obj.last=null;syncCtrls();};
+   if(c.rebuild)inp.onchange=()=>render();}
+  else if(c.t==='seg'){const el=document.createElement('div');el.className='seg';const l=cur;
+   c.opts.forEach(([v,lab])=>{const b=document.createElement('button');b.type='button';b.innerHTML=lab;
+    b.onclick=()=>{l.s[c.k]=v;c.on&&c.on(l.s);if(c.rebuild){stepTime=time;clearPen();render();}else syncCtrls();};segs.push({b,k:c.k,v});el.appendChild(b);});host.appendChild(el);}
+  else{const b=document.createElement('button');b.type='button';b.className='big';b.textContent=c.label;const l=cur;b.onclick=()=>{c.on(l.s);syncCtrls();};host.appendChild(b);}
+ }
+ syncCtrls();renderEx();
+}
+function syncCtrls(){
+ for(const o of sliders){const v=cur.s[o.c.k];if(v===o.last)continue;o.last=v;o.inp.value=v;o.out.textContent=fmt(v,Math.abs(o.c.step)<.1?2:1);
+  const p=(o.inp.value-o.c.min)/((o.c.max-o.c.min)||1)*100;o.inp.style.background=`linear-gradient(90deg,var(--accent) ${p}%,#1d2d4a ${p}%)`;}
+ for(const g of segs)g.b.classList.toggle('on',cur.s[g.k]===g.v);
+}
+function renderEx(){
+ const box=$('#ex');if(!box)return;const e=cur.ex(),n=Math.min(revealed(),e.steps.length),done=n>=e.steps.length;
+ box.innerHTML=`<div class="qx">${e.q}</div>`+e.steps.slice(0,n).map((s,i)=>`<div class="step"><em>${i+1}</em><div>${s}</div></div>`).join('')
+ +`<div class="stepbtns">${done?'<button class="big" id="stHide">إخفاء الحل</button>':`<button class="big" id="stNext">${n?'الخطوة التالية':'ابدأ الحل'} (${n}/${e.steps.length})</button><button class="tbtn" id="stAll">أظهر الكل</button>`}</div>`;
+ const set=v=>{shown[stepKey()]=v;stepTime=time;renderEx();};
+ const a=$('#stNext');if(a)a.onclick=()=>set(n+1);const b=$('#stAll');if(b)b.onclick=()=>set(e.steps.length);const c=$('#stHide');if(c)c.onclick=()=>set(0);
+}
+function renderQuiz(){
+ if(cur!==quiz)return;const s=quiz.s,q=s.q;sliders.length=0;segs.length=0;
+ $('#side').innerHTML=`<div class="panel"><div class="tag">// 10 — quiz</div><h2>اختبر نفسك</h2>
+ <div class="qhead"><span>النتيجة <b dir="ltr">${s.score}/${s.total}</b></span><span>إجابات متتالية <b>${s.streak}</b></span><span style="color:var(--amber)">${q.t}</span></div>
+ <div class="qtext">${q.q}</div><div class="opts">${q.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}"><span class="m">${o}</span></button>`).join('')}</div>
+ <div id="fb"></div><button type="button" class="big" id="qnext">سؤال آخر ←</button></div>
+ <div class="panel"><h3>للمدرس</h3><p>فعّل «وضع العرض»، واعرض السؤال على الصف، ثم استخدم قلم السبورة على المسرح لحل السؤال أمام الطلاب قبل اختيار الجواب.</p></div>`;
+ const btns=[...document.querySelectorAll('.opt')];
+ const mark=pick=>{btns.forEach((b,i)=>{b.disabled=true;if(q.opts[i]===q.a)b.classList.add('ok');else if(i===pick)b.classList.add('bad');});
+  $('#fb').innerHTML=`<div class="fb"><b style="color:${q.opts[pick]===q.a?GR:RD}">${q.opts[pick]===q.a?'إجابة صحيحة':'إجابة غير صحيحة'}</b><br>${q.why}</div>`;};
+ btns.forEach((b,i)=>b.onclick=()=>{if(s.done)return;s.done=true;s.pick=i;s.total++;const ok=q.opts[i]===q.a;
+  if(ok){s.score++;s.streak++;for(let k=0;k<60;k++){const an=Math.random()*2*PI,v=80+Math.random()*240;quiz.sparks.push({x:W/2,y:H/2,vx:Math.cos(an)*v,vy:Math.sin(an)*v-90,l:1,c:rnd([CY,AM,GR,PK])});}}else s.streak=0;
+  renderQuiz();});
+ if(s.done)mark(s.pick);
+ $('#qnext').onclick=()=>{quiz.next();clearPen();renderQuiz();};
+}
+
+/* ---------- المسرح: القياس، السحب، القلم ---------- */
+function resize(){const r=$('#stage').getBoundingClientRect();W=$('#stage').clientWidth;H=$('#stage').clientHeight;
+ for(const c of [cv,pen]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);c.getContext('2d').setTransform(DPR,0,0,DPR,0,0);}
+ bg.width=innerWidth*DPR;bg.height=innerHeight*DPR;bctx.setTransform(DPR,0,0,DPR,0,0);moveInd();redraw=true;}
+let redraw=true;
+new ResizeObserver(resize).observe($('#stage'));addEventListener('resize',resize);
+
+let penOn=false,last_=null;
+function clearPen(){pctx.clearRect(0,0,W,H);}
+$('#penBtn').onclick=e=>{penOn=!penOn;e.currentTarget.classList.toggle('on',penOn);$('#stage').classList.toggle('drawing',penOn);};
+$('#clrBtn').onclick=clearPen;
+const pos_=e=>{const r=pen.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+pen.addEventListener('pointerdown',e=>{if(!penOn)return;last_=pos_(e);pen.setPointerCapture(e.pointerId);});
+pen.addEventListener('pointermove',e=>{if(!last_)return;const p=pos_(e);pctx.strokeStyle='#fff36b';pctx.lineWidth=3;pctx.lineCap='round';pctx.beginPath();pctx.moveTo(...last_);pctx.lineTo(...p);pctx.stroke();last_=p;});
+for(const n of ['pointerup','pointercancel'])pen.addEventListener(n,()=>last_=null);
+
+cv.addEventListener('pointerdown',e=>{if(cur!==volume)return;drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const s=volume.s;s.yaw+=(e.clientX-drag[0])*.01;s.pitch=clamp(s.pitch+(e.clientY-drag[1])*.007,-1.2,1.2);drag=[e.clientX,e.clientY];redraw=true;});
+for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,()=>drag=null);
+
+$('#presBtn').onclick=e=>{const on=document.body.classList.toggle('present');e.currentTarget.classList.toggle('on',on);
+ try{if(on)document.documentElement.requestFullscreen?.()?.catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()?.catch(()=>{});}catch(_){}};
+function setPlay(v){playing=v;$('#playBtn').textContent=v?'⏸ إيقاف':'▶ تشغيل';}
+$('#playBtn').onclick=()=>setPlay(!playing);
+$('#resetBtn').onclick=()=>{cur.reset();stepTime=time;clearPen();if(cur!==quiz){shown[stepKey()]=0;render();}redraw=true;};
+$('#speed').oninput=e=>speed=+e.target.value;
+addEventListener('input',()=>redraw=true);addEventListener('click',()=>redraw=true);
+
+/* ---------- خلفية الجسيمات ---------- */
+const parts=Array.from({length:55},()=>({x:Math.random(),y:Math.random(),v:.004+Math.random()*.012,s:['∫','dx','∑','π','f′','Δ','∞','dy'][Math.floor(Math.random()*8)],z:10+Math.random()*12}));
+function drawBg(dt){bctx.clearRect(0,0,innerWidth,innerHeight);bctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--accent')||CY;
+ for(const p of parts){p.y-=p.v*dt;if(p.y<-.05)p.y=1.05;bctx.globalAlpha=.13;bctx.font=`${p.z}px "Cambria Math",serif`;bctx.fillText(p.s,p.x*innerWidth,p.y*innerHeight);}bctx.globalAlpha=1;}
+
+/* ---------- سطر الأوامر ---------- */
+const CMDS=['> derivative.find(f, x)','> tangent.slope(at="c")','> integral.sum(a, b, n=∞)','> area.between(f, g)','> solid.rotate(axis="x")'];
+let ti=0,tc=0,tdel=false;
+(function type(){const s=CMDS[ti];$('#typed').textContent=s.slice(0,tc);let w=60;if(!tdel&&tc<s.length)tc++;else if(!tdel){tdel=true;w=1600;}else if(tc>0){tc--;w=22;}else{tdel=false;ti=(ti+1)%CMDS.length;w=300;}if(!reduced)setTimeout(type,w);else $('#typed').textContent=s;})();
+
+/* ---------- الحلقة ---------- */
+let prev=performance.now(),lastLive='';
+function frame(now){
+ const raw=Math.min(.05,Math.max(0,(now-prev)/1000));prev=now;
+ const dt=playing?raw*speed:0;time+=dt;
+ if(!reduced&&playing)drawBg(raw);
+ if(W>0&&H>0){ctx.clearRect(0,0,W,H);ctx.lineCap='butt';
+  const html=cur.draw(cur===quiz?raw:dt)||'';
+  if(html!==lastLive){$('#live').innerHTML=html;lastLive=html;}
+  if(cur!==quiz)syncCtrls();}
+ requestAnimationFrame(frame);
+}
+const noteDlg=$('#noteDlg');
+const openNote=()=>{$('#noteCopy').textContent='نسخ الأسئلة';if(noteDlg.showModal&&!noteDlg.open)noteDlg.showModal();};
+$('#noteBtn').onclick=openNote;
+$('#noteGo').onclick=()=>noteDlg.close();
+$('#noteCopy').onclick=async e=>{const b=e.currentTarget,list=$('#noteQs');
+ const t='ملاحظاتي على «مختبر التفاضل والتكامل»:\n'+[...list.children].map((li,i)=>`${i+1}. ${li.textContent}\n`).join('\n');
+ try{if(window.AndroidClip)AndroidClip.copy(t);else await navigator.clipboard.writeText(t);b.textContent='تم النسخ ✓';}
+ catch(_){const r=document.createRange();r.selectNodeContents(list);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='حُددت الأسئلة، انسخها يدوياً';}};
+openNote();
+$('#yr').textContent=new Date().getFullYear();
+open_(LESSONS.find(l=>'#'+l.id===location.hash)||rates);
+resize();
+document.fonts&&document.fonts.ready.then(moveInd);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
